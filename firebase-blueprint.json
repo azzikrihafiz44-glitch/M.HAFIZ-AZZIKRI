@@ -260,6 +260,7 @@
         "heroDescription": { "type": "string", "maxLength": 400 },
         "announcement": { "type": "string", "maxLength": 300 },
         "founderPhoto": { "type": "string", "maxLength": 400000 },
+        "introVideoUrl": { "type": "string", "maxLength": 500 },
         "playStoreUrl": { "type": "string", "maxLength": 400 },
         "appStoreUrl": { "type": "string", "maxLength": 400 },
         "microsoftStoreUrl": { "type": "string", "maxLength": 400 },

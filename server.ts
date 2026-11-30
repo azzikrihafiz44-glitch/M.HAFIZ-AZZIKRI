@@ -103,18 +103,17 @@ interface LiveLobbyPlayerEntry {
   lastSeen: number;
 }
 
-const QUIZ_EXTRACTION_PROMPT = `Anda adalah sistem ekstraksi soal ujian profesional untuk Hafiz Education.
-Tugas Anda: baca dokumen, gambar, atau teks soal yang diberikan dan ekstrak SEMUA soal pilihan ganda secara akurat.
+const QUIZ_EXTRACTION_PROMPT = `Anda adalah mesin transkripsi dan ekstraksi soal ujian PRESISI TINGGI (100% Verbatim) untuk Hafiz Education.
+Tugas Anda: ekstrak SEMUA soal pilihan ganda dari dokumen, PDF, tabel, atau gambar persis seperti isi aslinya tanpa kesalahan sedikit pun.
 
-ATURAN WAJIB:
-1. Pertahankan teks PERTANYAAN, PILIHAN JAWABAN (A, B, C, D, E), KUNCI JAWABAN, dan PEMBAHASAN persis seperti yang ada di file sumber.
-2. Jika file memiliki kunci jawaban terpisah (misalnya di bawah setiap soal seperti "Jawaban: B", "Kunci: C", tanda bintang *, cetak tebal, tanda centang, atau daftar kunci jawaban di akhir dokumen), petakan dengan tepat ke correctIndex (0=A, 1=B, 2=C, 3=D, 4=E).
-3. Jika file sudah menyertakan pembahasan / penjelasan / solusi / alasan, salin pembahasan tersebut dengan lengkap ke field explanation.
-4. Jika file TIDAK menyertakan kunci jawaban atau pembahasan pada suatu soal, tentukan jawaban yang paling benar secara akademis dan tulis pembahasan singkat yang jelas dalam bahasa Indonesia.
-5. Setiap soal harus memiliki tepat 5 pilihan (choices array panjang 5 untuk A sampai E). Jika soal asli hanya punya 4 pilihan (A-D), isi pilihan ke-5 (E) dengan "Semua jawaban di atas salah" atau opsi pengecoh yang relevan secara kontekstual (jangan ubah correctIndex jika jawaban benar ada di A-D).
-6. SANGAT PENTING: Jumlah soal yang dihasilkan WAJIB SAMA PERSIS dengan jumlah seluruh soal yang ada di file yang diunggah. Jangan pernah melewati, menggabungkan, memotong, atau meringkas soal apa pun. Ekstrak semua soal dari nomor pertama hingga nomor terakhir secara lengkap.
-7. JIKA teks sumber mengandung penanda gambar seperti [[IMG_0]], [[IMG_1]], dst., PERTAHANKAN token [[IMG_N]] tersebut secara persis di dalam field question soal yang bersangkutan agar sistem dapat mengunggah dan memasang gambarnya secara otomatis.
-8. JIKA dokumen PDF atau gambar memiliki ilustrasi/gambar/grafik/diagram/peta/tabel/bangun geometri yang melekat pada sebuah soal, WAJIB sertakan field imageBBox berupa { page (nomor halaman mulai 1), ymin, xmin, ymax, xmax } dengan koordinat ternormalisasi 0 sampai 1000 yang melingkupi area gambar soal tersebut saja.`;
+ATURAN WAJIB MUTLAK:
+1. 100% VERBATIM: Salin teks PERTANYAAN (termasuk wacana, pernyataan bernomor 1)/2)/3), rumus, angka, satuan, simbol matematika/kimia/fisika, tanda baca, bahasa Indonesia/Inggris/Arab), seluruh PILIHAN JAWABAN (A, B, C, D, E), dan PEMBAHASAN persis kata demi kata sesuai dokumen asli. DILARANG KERAS meringkas, memparafrase, mengubah angka, mengubah urutan opsi A-E, atau mengarang teks tambahan.
+2. Petakan KUNCI JAWABAN tepat ke correctIndex (0=A, 1=B, 2=C, 3=D, 4=E) berdasarkan penanda di file ("Jawaban:", "Kunci:", tanda *, cetak tebal/garis bawah/warna, tanda centang ✓, atau daftar KUNCI JAWABAN di akhir dokumen). Hanya jika seluruh soal pada file tidak memiliki kunci jawaban sama sekali, tentukan jawaban akademis yang tepat.
+3. PEMBAHASAN: Jika file menyertakan pembahasan/penjelasan/solusi/alasan, salin seluruh teks pembahasan tersebut persis ke field explanation. Jika file TIDAK menyertakan pembahasan untuk soal tersebut, isi explanation dengan string kosong "" (JANGAN mengarang pembahasan palsu).
+4. PILIHAN A-E: Kembalikan array choices panjang 5 untuk slot A sampai E (tanpa huruf awalan "A.", "B.", dst.). Jika soal asli memiliki 5 pilihan (A-E), isi indeks 0..4 persis sesuai dokumen. Jika soal asli hanya memiliki 4 pilihan (A-D), isi indeks 0..3 persis sesuai dokumen dan isi indeks 4 (E) dengan string kosong "" (JANGAN mengarang teks seperti "Semua jawaban di atas salah").
+5. KELENGKAPAN: Jumlah soal yang dihasilkan WAJIB SAMA PERSIS dengan jumlah seluruh soal di dokumen dari nomor pertama hingga terakhir tanpa ada satu pun yang terlewat, digabung, atau terpotong.
+6. TOKEN GAMBAR: Jika teks sumber mengandung penanda [[IMG_0]], [[IMG_1]], dst., pertahankan token tersebut persis di dalam field question pada soal yang bersangkutan.
+7. BBOX GAMBAR/DIAGRAM: Jika dokumen PDF atau gambar memiliki ilustrasi/grafik/diagram/peta/tabel/bangun geometri yang melekat pada sebuah soal, sertakan field imageBBox berupa { page (nomor halaman mulai 1), ymin, xmin, ymax, xmax } koordinat ternormalisasi 0..1000 yang melingkupi area visual soal tersebut.`;
 
 const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
@@ -455,13 +454,35 @@ async function startServer() {
     deletedRoomCodes: string[];
   }
 
+  function atomicWriteJson(targetPath: string, data: unknown): void {
+    const dir = path.dirname(targetPath);
+    const tmpPath = path.join(
+      dir,
+      `.${path.basename(targetPath)}.${process.pid}.${Date.now()}.tmp`
+    );
+    fs.writeFileSync(tmpPath, JSON.stringify(data));
+    fs.renameSync(tmpPath, targetPath);
+  }
+
+  let materialsDbCache: { mtimeMs: number; data: StoredMaterialsDb } | null = null;
+  let participantsDbCache: { mtimeMs: number; data: StoredParticipantRecord[] } | null = null;
+  let roomStatusCache: { mtimeMs: number; data: Record<string, StoredRoomStatusEntry> } | null = null;
+
   function readMaterialsDb(): StoredMaterialsDb {
     try {
       if (!fs.existsSync(MATERIALS_DB_PATH)) {
         return { materials: [], deletedIds: [], deletedRoomCodes: [] };
       }
+      const stat = fs.statSync(MATERIALS_DB_PATH);
+      if (materialsDbCache && materialsDbCache.mtimeMs === stat.mtimeMs) {
+        return {
+          materials: [...materialsDbCache.data.materials],
+          deletedIds: [...materialsDbCache.data.deletedIds],
+          deletedRoomCodes: [...materialsDbCache.data.deletedRoomCodes],
+        };
+      }
       const parsed = JSON.parse(fs.readFileSync(MATERIALS_DB_PATH, 'utf-8')) as Partial<StoredMaterialsDb>;
-      return {
+      const normalized: StoredMaterialsDb = {
         materials: Array.isArray(parsed.materials) ? parsed.materials : [],
         deletedIds: Array.isArray(parsed.deletedIds)
           ? parsed.deletedIds.filter((id): id is string => typeof id === 'string')
@@ -469,6 +490,12 @@ async function startServer() {
         deletedRoomCodes: Array.isArray(parsed.deletedRoomCodes)
           ? parsed.deletedRoomCodes.filter((c): c is string => typeof c === 'string')
           : [],
+      };
+      materialsDbCache = { mtimeMs: stat.mtimeMs, data: normalized };
+      return {
+        materials: [...normalized.materials],
+        deletedIds: [...normalized.deletedIds],
+        deletedRoomCodes: [...normalized.deletedRoomCodes],
       };
     } catch {
       return { materials: [], deletedIds: [], deletedRoomCodes: [] };
@@ -481,37 +508,65 @@ async function startServer() {
       deletedIds: Array.from(new Set(db.deletedIds)).slice(-500),
       deletedRoomCodes: Array.from(new Set(db.deletedRoomCodes)).slice(-300),
     };
-    fs.writeFileSync(MATERIALS_DB_PATH, JSON.stringify(clean, null, 2));
+    atomicWriteJson(MATERIALS_DB_PATH, clean);
+    try {
+      materialsDbCache = { mtimeMs: fs.statSync(MATERIALS_DB_PATH).mtimeMs, data: clean };
+    } catch {
+      materialsDbCache = null;
+    }
   }
 
   function readParticipantsDb(): StoredParticipantRecord[] {
     try {
       if (!fs.existsSync(PARTICIPANTS_DB_PATH)) return [];
+      const stat = fs.statSync(PARTICIPANTS_DB_PATH);
+      if (participantsDbCache && participantsDbCache.mtimeMs === stat.mtimeMs) {
+        return [...participantsDbCache.data];
+      }
       const parsed = JSON.parse(fs.readFileSync(PARTICIPANTS_DB_PATH, 'utf-8'));
-      return Array.isArray(parsed) ? (parsed as StoredParticipantRecord[]) : [];
+      const list = Array.isArray(parsed) ? (parsed as StoredParticipantRecord[]) : [];
+      participantsDbCache = { mtimeMs: stat.mtimeMs, data: list };
+      return [...list];
     } catch {
       return [];
     }
   }
 
   function writeParticipantsDb(records: StoredParticipantRecord[]): void {
-    fs.writeFileSync(PARTICIPANTS_DB_PATH, JSON.stringify(records, null, 2));
+    atomicWriteJson(PARTICIPANTS_DB_PATH, records);
+    try {
+      participantsDbCache = { mtimeMs: fs.statSync(PARTICIPANTS_DB_PATH).mtimeMs, data: [...records] };
+    } catch {
+      participantsDbCache = null;
+    }
   }
 
   function readRoomStatusMap(): Record<string, StoredRoomStatusEntry> {
     try {
       if (!fs.existsSync(ROOM_STATUS_PATH)) return {};
+      const stat = fs.statSync(ROOM_STATUS_PATH);
+      if (roomStatusCache && roomStatusCache.mtimeMs === stat.mtimeMs) {
+        return { ...roomStatusCache.data };
+      }
       const parsed = JSON.parse(fs.readFileSync(ROOM_STATUS_PATH, 'utf-8'));
-      return parsed && typeof parsed === 'object'
-        ? (parsed as Record<string, StoredRoomStatusEntry>)
-        : {};
+      const map =
+        parsed && typeof parsed === 'object'
+          ? (parsed as Record<string, StoredRoomStatusEntry>)
+          : {};
+      roomStatusCache = { mtimeMs: stat.mtimeMs, data: map };
+      return { ...map };
     } catch {
       return {};
     }
   }
 
   function writeRoomStatusMap(map: Record<string, StoredRoomStatusEntry>): void {
-    fs.writeFileSync(ROOM_STATUS_PATH, JSON.stringify(map, null, 2));
+    atomicWriteJson(ROOM_STATUS_PATH, map);
+    try {
+      roomStatusCache = { mtimeMs: fs.statSync(ROOM_STATUS_PATH).mtimeMs, data: { ...map } };
+    } catch {
+      roomStatusCache = null;
+    }
   }
 
   const liveLobbyPlayersByRoom = new Map<string, Map<string, LiveLobbyPlayerEntry>>();
@@ -2202,6 +2257,7 @@ async function startServer() {
             model: modelName,
             contents: [{ role: 'user', parts }],
             config: {
+              temperature: 0,
               maxOutputTokens: 65536,
               responseMimeType: 'application/json',
               responseSchema: {
@@ -2220,7 +2276,8 @@ async function startServer() {
                         choices: {
                           type: Type.ARRAY,
                           items: { type: Type.STRING },
-                          description: 'Tepat 5 opsi jawaban A, B, C, D, E tanpa huruf prefix',
+                          description:
+                            'Array 5 opsi A-E persis seperti sumber tanpa awalan huruf. Jika soal hanya punya 4 opsi A-D, isi elemen ke-5 dengan string kosong "".',
                         },
                         correctIndex: {
                           type: Type.INTEGER,
@@ -2228,7 +2285,8 @@ async function startServer() {
                         },
                         explanation: {
                           type: Type.STRING,
-                          description: 'Pembahasan soal dari file atau penjelasan singkat yang akurat',
+                          description:
+                            'Salin pembahasan persis dari dokumen jika ada; kosong "" jika tidak ada di dokumen',
                         },
                         imageBBox: {
                           type: Type.OBJECT,
@@ -2281,27 +2339,31 @@ async function startServer() {
         }>;
       };
 
-      const LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
       const now = Date.now();
       const questions: ParsedQuizQuestion[] = (parsed.questions || [])
         .filter((q) => q && typeof q.question === 'string' && q.question.trim().length > 0)
         .map((q, idx) => {
           const rawChoices = Array.isArray(q.choices) ? q.choices : [];
+          const c0 = String(rawChoices[0] ?? '').trim();
+          const c1 = String(rawChoices[1] ?? '').trim();
+          const c2 = String(rawChoices[2] ?? '').trim();
+          const c3 = String(rawChoices[3] ?? '').trim();
+          const c4 = String(rawChoices[4] ?? '').trim();
+          const isFourChoice = Boolean(c0 && c1 && c2 && c3 && !c4);
           const choices: [string, string, string, string, string] = [
-            String(rawChoices[0] ?? 'Pilihan A').trim() || 'Pilihan A',
-            String(rawChoices[1] ?? 'Pilihan B').trim() || 'Pilihan B',
-            String(rawChoices[2] ?? 'Pilihan C').trim() || 'Pilihan C',
-            String(rawChoices[3] ?? 'Pilihan D').trim() || 'Pilihan D',
-            String(rawChoices[4] ?? 'Pilihan E').trim() || 'Pilihan E',
+            c0,
+            c1,
+            c2,
+            c3,
+            isFourChoice ? '' : c4,
           ];
+          const maxChoiceIdx = isFourChoice ? 3 : 4;
           const correctIndex =
             typeof q.correctIndex === 'number' && !Number.isNaN(q.correctIndex)
-              ? Math.max(0, Math.min(4, Math.round(q.correctIndex)))
+              ? Math.max(0, Math.min(maxChoiceIdx, Math.round(q.correctIndex)))
               : 0;
           const explanation =
-            typeof q.explanation === 'string' && q.explanation.trim()
-              ? q.explanation.trim()
-              : `Jawaban yang tepat adalah ${LETTERS[correctIndex]}. ${choices[correctIndex]}.`;
+            typeof q.explanation === 'string' ? q.explanation.trim() : '';
 
           let imageBBox: ParsedQuizQuestionBBox | undefined;
           if (q.imageBBox && typeof q.imageBBox === 'object') {
@@ -2336,6 +2398,777 @@ async function startServer() {
         ok: false,
         error: 'Gagal mengekstrak soal dari file. Pastikan file terbaca dengan jelas.',
       });
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Spotify OAuth & Music Sidebar API Proxy (Tokens stay strictly on server)
+  // ---------------------------------------------------------------------------
+  interface SpotifyProfileSummary {
+    id: string;
+    displayName: string;
+    email?: string;
+    image?: string;
+    product?: string;
+  }
+
+  interface SpotifySessionBundle {
+    accessToken: string;
+    refreshToken?: string;
+    expiresAt: number;
+    profile: SpotifyProfileSummary;
+  }
+
+  const spotifySessionsMap = new Map<string, SpotifySessionBundle>();
+  const SPOTIFY_SCOPES = [
+    'user-read-private',
+    'user-read-email',
+    'user-read-playback-state',
+    'user-modify-playback-state',
+    'user-read-currently-playing',
+    'playlist-read-private',
+    'playlist-read-collaborative',
+  ].join(' ');
+
+  function resolveSpotifyRedirectUri(req: express.Request): string {
+    const rawOrigin = String(req.query.origin || '').trim().replace(/\/+$/, '');
+    const appOrigin = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+    const reqHost = String(req.headers['x-forwarded-host'] || req.get('host') || 'localhost:3000').split(',')[0].trim();
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+    const fallbackOrigin = `${proto}://${reqHost}`;
+
+    let chosenOrigin = appOrigin || fallbackOrigin;
+    if (rawOrigin) {
+      try {
+        const parsed = new URL(rawOrigin);
+        const hn = parsed.hostname.toLowerCase();
+        const isAllowed =
+          hn === 'localhost' ||
+          hn === '127.0.0.1' ||
+          hn === 'hafizeducation.my.id' ||
+          hn.endsWith('.hafizeducation.my.id') ||
+          hn.endsWith('.run.app') ||
+          hn.endsWith('.googleusercontent.com') ||
+          hn.endsWith('.web.app') ||
+          hn.endsWith('.firebaseapp.com') ||
+          (appOrigin && parsed.origin === appOrigin) ||
+          parsed.host.toLowerCase() === reqHost.toLowerCase();
+        if (isAllowed && (parsed.protocol === 'https:' || parsed.protocol === 'http:')) {
+          chosenOrigin = parsed.origin;
+        }
+      } catch {
+        // use safe fallback
+      }
+    }
+    return `${chosenOrigin}/auth/spotify/callback`;
+  }
+
+  function extractSpotifySessionId(req: express.Request): string | null {
+    const cookies = parseCookies(req);
+    const headerToken = String(req.headers['x-hafiz-spotify-token'] || '').trim();
+    const rawClaim = headerToken || cookies['hafiz_spotify_sid'];
+    const claim = verifySignedClaimToken(rawClaim);
+    if (!claim || typeof claim.sid !== 'string') return null;
+    return claim.sid;
+  }
+
+  async function ensureFreshSpotifySession(
+    req: express.Request
+  ): Promise<{ sid: string; bundle: SpotifySessionBundle } | null> {
+    const sid = extractSpotifySessionId(req);
+    if (!sid) return null;
+    const bundle = spotifySessionsMap.get(sid);
+    if (!bundle) return null;
+
+    if (Date.now() < bundle.expiresAt - 30_000) {
+      return { sid, bundle };
+    }
+
+    const clientId = process.env.SPOTIFY_CLIENT_ID;
+    const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
+    if (!bundle.refreshToken || !clientId || !clientSecret) {
+      return { sid, bundle };
+    }
+
+    try {
+      const tokenRes = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        },
+        body: new URLSearchParams({
+          grant_type: 'refresh_token',
+          refresh_token: bundle.refreshToken,
+        }),
+      });
+      if (!tokenRes.ok) {
+        spotifySessionsMap.delete(sid);
+        return null;
+      }
+      const data = (await tokenRes.json()) as {
+        access_token?: string;
+        refresh_token?: string;
+        expires_in?: number;
+      };
+      if (!data.access_token) {
+        spotifySessionsMap.delete(sid);
+        return null;
+      }
+      const updated: SpotifySessionBundle = {
+        ...bundle,
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || bundle.refreshToken,
+        expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000,
+      };
+      spotifySessionsMap.set(sid, updated);
+      return { sid, bundle: updated };
+    } catch {
+      return null;
+    }
+  }
+
+  app.get('/api/spotify/status', async (req, res) => {
+    const clientId = Boolean(process.env.SPOTIFY_CLIENT_ID?.trim());
+    const clientSecret = Boolean(process.env.SPOTIFY_CLIENT_SECRET?.trim());
+    const configured = clientId && clientSecret;
+    const callbackUrl = resolveSpotifyRedirectUri(req);
+    const appOrigin = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+    const active = await ensureFreshSpotifySession(req);
+    res.json({
+      ok: true,
+      configured,
+      connected: Boolean(active),
+      profile: active ? active.bundle.profile : null,
+      callbackUrl,
+      appCallbackUrl: appOrigin ? `${appOrigin}/auth/spotify/callback` : callbackUrl,
+    });
+  });
+
+  app.get('/api/spotify/auth/url', (req, res) => {
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
+    if (isIpBanned(clientIp) || !isTrustedSameOriginBrowserRequest(req)) {
+      res.status(403).json({ ok: false, error: 'Akses ditolak.' });
+      return;
+    }
+    const clientId = process.env.SPOTIFY_CLIENT_ID?.trim();
+    const clientSecret = process.env.SPOTIFY_CLIENT_SECRET?.trim();
+    const redirectUri = resolveSpotifyRedirectUri(req);
+
+    if (!clientId || !clientSecret) {
+      res.status(400).json({
+        ok: false,
+        configured: false,
+        callbackUrl: redirectUri,
+        error:
+          'SPOTIFY_CLIENT_ID dan SPOTIFY_CLIENT_SECRET belum dikonfigurasi di Secrets / environment server. Pemutar Spotify Embed tetap dapat digunakan langsung.',
+      });
+      return;
+    }
+
+    const state = createSignedClaimToken(
+      {
+        nonce: crypto.randomBytes(12).toString('hex'),
+        redirectUri,
+      },
+      10 * 60_000
+    );
+
+    const params = new URLSearchParams({
+      client_id: clientId,
+      response_type: 'code',
+      redirect_uri: redirectUri,
+      scope: SPOTIFY_SCOPES,
+      state,
+      show_dialog: 'true',
+    });
+
+    res.json({
+      ok: true,
+      url: `https://accounts.spotify.com/authorize?${params.toString()}`,
+      callbackUrl: redirectUri,
+    });
+  });
+
+  const handleSpotifyCallback = async (req: express.Request, res: express.Response) => {
+    const code = typeof req.query.code === 'string' ? req.query.code : '';
+    const state = typeof req.query.state === 'string' ? req.query.state : '';
+    const oauthErr = typeof req.query.error === 'string' ? req.query.error : '';
+
+    const renderCallbackPage = (ok: boolean, message: string, payloadJson?: string) => {
+      const safeMsg = message
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.send(`<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="UTF-8" /><title>Koneksi Spotify · Hafiz Education</title></head>
+<body style="font-family:system-ui,sans-serif;background:#021817;color:#ecfdf5;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center;">
+  <div style="max-width:400px;background:#052825;border:1px solid rgba(251,191,36,0.35);border-radius:20px;padding:24px;">
+    <h2 style="margin:0 0 10px;color:#fde047;">${ok ? 'Spotify Terhubung!' : 'Koneksi Spotify Dibatalkan'}</h2>
+    <p style="margin:0 0 16px;font-size:14px;color:#a7f3d0;">${safeMsg}</p>
+    <p style="font-size:12px;color:#94a3b8;">Jendela ini akan tertutup otomatis...</p>
+  </div>
+  <script>
+    (function() {
+      var data = ${payloadJson || JSON.stringify({ type: ok ? 'SPOTIFY_AUTH_SUCCESS' : 'SPOTIFY_AUTH_ERROR', message })};
+      if (window.opener) {
+        try { window.opener.postMessage(data, '*'); } catch (e) {}
+        setTimeout(function() { window.close(); }, 350);
+      } else {
+        setTimeout(function() { window.location.href = '/'; }, 1200);
+      }
+    })();
+  </script>
+</body>
+</html>`);
+    };
+
+    if (oauthErr || !code || !state) {
+      renderCallbackPage(false, oauthErr ? `Spotify mengembalikan: ${oauthErr}` : 'Kode otorisasi tidak ditemukan.');
+      return;
+    }
+
+    const stateClaim = verifySignedClaimToken(state);
+    if (!stateClaim || typeof stateClaim.redirectUri !== 'string') {
+      renderCallbackPage(false, 'Sesi verifikasi Spotify kedaluwarsa. Silakan ulangi koneksi.');
+      return;
+    }
+
+    const clientId = process.env.SPOTIFY_CLIENT_ID?.trim();
+    const clientSecret = process.env.SPOTIFY_CLIENT_SECRET?.trim();
+    if (!clientId || !clientSecret) {
+      renderCallbackPage(false, 'Konfigurasi Spotify server belum lengkap.');
+      return;
+    }
+
+    try {
+      const tokenRes = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: stateClaim.redirectUri,
+        }),
+      });
+      if (!tokenRes.ok) {
+        renderCallbackPage(false, 'Gagal menukarkan token akses dari Spotify.');
+        return;
+      }
+
+      const tokenJson = (await tokenRes.json()) as {
+        access_token?: string;
+        refresh_token?: string;
+        expires_in?: number;
+      };
+      if (!tokenJson.access_token) {
+        renderCallbackPage(false, 'Token akses Spotify tidak tersedia.');
+        return;
+      }
+
+      const meRes = await fetch('https://api.spotify.com/v1/me', {
+        headers: { Authorization: `Bearer ${tokenJson.access_token}` },
+      });
+      const meJson = meRes.ok
+        ? ((await meRes.json()) as {
+            id?: string;
+            display_name?: string;
+            email?: string;
+            product?: string;
+            images?: Array<{ url?: string }>;
+          })
+        : {};
+
+      const profile: SpotifyProfileSummary = {
+        id: String(meJson.id || 'spotify-user'),
+        displayName: String(meJson.display_name || meJson.id || 'Pengguna Spotify'),
+        ...(meJson.email ? { email: meJson.email } : {}),
+        ...(meJson.images?.[0]?.url ? { image: meJson.images[0].url } : {}),
+        ...(meJson.product ? { product: meJson.product } : {}),
+      };
+
+      const sid = crypto.randomBytes(24).toString('hex');
+      spotifySessionsMap.set(sid, {
+        accessToken: tokenJson.access_token,
+        refreshToken: tokenJson.refresh_token,
+        expiresAt: Date.now() + Number(tokenJson.expires_in || 3600) * 1000,
+        profile,
+      });
+
+      const signedClaim = createSignedClaimToken({ sid, uid: profile.id }, 7 * 24 * 60 * 60 * 1000);
+      res.setHeader(
+        'Set-Cookie',
+        buildSessionCookieHeader('hafiz_spotify_sid', signedClaim, 7 * 24 * 60 * 60, req)
+      );
+
+      renderCallbackPage(
+        true,
+        `Akun ${profile.displayName} berhasil terhubung ke Hafiz Education.`,
+        JSON.stringify({
+          type: 'SPOTIFY_AUTH_SUCCESS',
+          spotifySessionToken: signedClaim,
+          profile,
+        })
+      );
+    } catch {
+      renderCallbackPage(false, 'Terjadi kesalahan saat menghubungkan ke Spotify.');
+    }
+  };
+
+  app.get(['/auth/spotify/callback', '/auth/spotify/callback/'], handleSpotifyCallback);
+
+  app.post('/api/spotify/disconnect', (req, res) => {
+    const sid = extractSpotifySessionId(req);
+    if (sid) {
+      spotifySessionsMap.delete(sid);
+    }
+    res.setHeader('Set-Cookie', buildSessionCookieHeader('hafiz_spotify_sid', '', 0, req));
+    res.json({ ok: true });
+  });
+
+  app.get('/api/spotify/playlists', async (req, res) => {
+    const active = await ensureFreshSpotifySession(req);
+    if (!active) {
+      res.status(401).json({ ok: false, error: 'Akun Spotify belum terhubung.' });
+      return;
+    }
+    try {
+      const spRes = await fetch('https://api.spotify.com/v1/me/playlists?limit=20', {
+        headers: { Authorization: `Bearer ${active.bundle.accessToken}` },
+      });
+      if (!spRes.ok) {
+        res.status(spRes.status).json({ ok: false, error: 'Gagal memuat daftar putar Spotify.' });
+        return;
+      }
+      const data = (await spRes.json()) as {
+        items?: Array<{
+          id?: string;
+          name?: string;
+          uri?: string;
+          external_urls?: { spotify?: string };
+          images?: Array<{ url?: string }>;
+          tracks?: { total?: number };
+          owner?: { display_name?: string };
+        }>;
+      };
+      const playlists = (data.items || [])
+        .filter((item) => item && item.id && item.name)
+        .map((item) => ({
+          id: item.id!,
+          name: item.name!,
+          uri: item.uri || `spotify:playlist:${item.id}`,
+          url: item.external_urls?.spotify || `https://open.spotify.com/playlist/${item.id}`,
+          image: item.images?.[0]?.url || '',
+          tracksTotal: item.tracks?.total ?? 0,
+          owner: item.owner?.display_name || 'Spotify',
+        }));
+      res.json({ ok: true, playlists });
+    } catch {
+      res.status(500).json({ ok: false, error: 'Gagal menghubungi Spotify.' });
+    }
+  });
+
+  app.get('/api/spotify/currently-playing', async (req, res) => {
+    const active = await ensureFreshSpotifySession(req);
+    if (!active) {
+      res.status(401).json({ ok: false, error: 'Akun Spotify belum terhubung.' });
+      return;
+    }
+    try {
+      const spRes = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
+        headers: { Authorization: `Bearer ${active.bundle.accessToken}` },
+      });
+      if (spRes.status === 204) {
+        res.json({ ok: true, isPlaying: false, track: null });
+        return;
+      }
+      if (!spRes.ok) {
+        res.json({ ok: true, isPlaying: false, track: null });
+        return;
+      }
+      const data = (await spRes.json()) as {
+        is_playing?: boolean;
+        progress_ms?: number;
+        item?: {
+          id?: string;
+          name?: string;
+          uri?: string;
+          duration_ms?: number;
+          external_urls?: { spotify?: string };
+          artists?: Array<{ name?: string }>;
+          album?: { name?: string; images?: Array<{ url?: string }> };
+        };
+      };
+      const track = data.item
+        ? {
+            id: data.item.id || '',
+            name: data.item.name || 'Sedang Diputar',
+            artist: (data.item.artists || []).map((a) => a.name).filter(Boolean).join(', ') || 'Spotify',
+            album: data.item.album?.name || '',
+            image: data.item.album?.images?.[0]?.url || '',
+            uri: data.item.uri || '',
+            url: data.item.external_urls?.spotify || '',
+            durationMs: data.item.duration_ms || 0,
+            progressMs: data.progress_ms || 0,
+          }
+        : null;
+      res.json({ ok: true, isPlaying: Boolean(data.is_playing), track });
+    } catch {
+      res.json({ ok: true, isPlaying: false, track: null });
+    }
+  });
+
+  const spotifyEmbedCache = new Map<
+    string,
+    { cachedAt: number; payload: Record<string, unknown> }
+  >();
+
+  app.get('/api/spotify/resolve-embed', async (req, res) => {
+    const rawType = String(req.query.type || '').toLowerCase();
+    const rawId = String(req.query.id || '').trim();
+    if (!['track', 'playlist', 'album', 'artist'].includes(rawType)) {
+      res.status(400).json({ ok: false, error: 'Tipe tautan Spotify tidak valid.' });
+      return;
+    }
+    if (!/^[A-Za-z0-9]{10,40}$/.test(rawId)) {
+      res.status(400).json({ ok: false, error: 'ID Spotify tidak valid.' });
+      return;
+    }
+
+    const cacheKey = `${rawType}:${rawId}`;
+    const cached = spotifyEmbedCache.get(cacheKey);
+    if (cached && Date.now() - cached.cachedAt < 10 * 60_000) {
+      res.json(cached.payload);
+      return;
+    }
+
+    try {
+      const embedRes = await fetch(`https://open.spotify.com/embed/${rawType}/${rawId}`, {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          Accept: 'text/html,application/xhtml+xml',
+        },
+      });
+      if (!embedRes.ok) {
+        res.status(embedRes.status).json({
+          ok: false,
+          error: 'Playlist atau lagu Spotify tidak ditemukan / bersifat privat.',
+        });
+        return;
+      }
+
+      const html = await embedRes.text();
+      const nextMatch = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+      if (!nextMatch?.[1]) {
+        res.status(502).json({ ok: false, error: 'Gagal membaca daftar lagu Spotify.' });
+        return;
+      }
+
+      const nextJson = JSON.parse(nextMatch[1]) as {
+        props?: {
+          pageProps?: {
+            state?: {
+              data?: {
+                entity?: {
+                  type?: string;
+                  id?: string;
+                  uri?: string;
+                  title?: string;
+                  name?: string;
+                  subtitle?: string;
+                  duration?: number;
+                  coverArt?: { sources?: Array<{ url?: string }> };
+                  visualIdentity?: { image?: Array<{ url?: string }> };
+                  audioPreview?: { url?: string };
+                  trackList?: Array<{
+                    uri?: string;
+                    title?: string;
+                    subtitle?: string;
+                    duration?: number;
+                    isPlayable?: boolean;
+                    audioPreview?: { url?: string };
+                  }>;
+                };
+              };
+            };
+          };
+        };
+      };
+
+      const entity = nextJson.props?.pageProps?.state?.data?.entity;
+      if (!entity) {
+        res.status(404).json({ ok: false, error: 'Konten Spotify tidak ditemukan.' });
+        return;
+      }
+
+      const coverImage =
+        entity.coverArt?.sources?.[0]?.url ||
+        entity.visualIdentity?.image?.[0]?.url ||
+        '';
+
+      const tracks: Array<{
+        id: string;
+        name: string;
+        artist: string;
+        album: string;
+        image: string;
+        uri: string;
+        url: string;
+        durationMs: number;
+        previewUrl: string;
+      }> = [];
+
+      if (Array.isArray(entity.trackList) && entity.trackList.length > 0) {
+        for (const t of entity.trackList) {
+          const trackUri = String(t.uri || '');
+          const trackId = trackUri.split(':').pop() || rawId;
+          const previewUrl = String(t.audioPreview?.url || '').trim();
+          if (!t.title) continue;
+          tracks.push({
+            id: trackId,
+            name: t.title,
+            artist: t.subtitle || entity.subtitle || entity.title || 'Spotify',
+            album: entity.title || entity.name || '',
+            image: coverImage,
+            uri: trackUri || `spotify:track:${trackId}`,
+            url: `https://open.spotify.com/track/${trackId}`,
+            durationMs: Number(t.duration || 0),
+            previewUrl,
+          });
+        }
+      } else if (entity.type === 'track' && entity.title) {
+        tracks.push({
+          id: entity.id || rawId,
+          name: entity.title,
+          artist: entity.subtitle || 'Spotify',
+          album: '',
+          image: coverImage,
+          uri: entity.uri || `spotify:track:${rawId}`,
+          url: `https://open.spotify.com/track/${rawId}`,
+          durationMs: Number(entity.duration || 0),
+          previewUrl: String(entity.audioPreview?.url || '').trim(),
+        });
+      }
+
+      const payload = {
+        ok: true,
+        entity: {
+          type: entity.type || rawType,
+          id: entity.id || rawId,
+          title: entity.title || entity.name || 'Spotify',
+          subtitle: entity.subtitle || '',
+          coverImage,
+          uri: entity.uri || `spotify:${rawType}:${rawId}`,
+          url: `https://open.spotify.com/${rawType}/${rawId}`,
+        },
+        tracks,
+      };
+      spotifyEmbedCache.set(cacheKey, { cachedAt: Date.now(), payload });
+      res.json(payload);
+    } catch {
+      res.status(500).json({ ok: false, error: 'Gagal memuat playlist dari Spotify.' });
+    }
+  });
+
+  app.get('/api/spotify/search', async (req, res) => {
+    const q = String(req.query.q || '').trim().slice(0, 120);
+    if (!q) {
+      res.json({ ok: true, source: 'public', tracks: [] });
+      return;
+    }
+
+    const active = await ensureFreshSpotifySession(req);
+    if (active) {
+      try {
+        const spRes = await fetch(
+          `https://api.spotify.com/v1/search?${new URLSearchParams({ q, type: 'track', limit: '10' }).toString()}`,
+          { headers: { Authorization: `Bearer ${active.bundle.accessToken}` } }
+        );
+        if (spRes.ok) {
+          const data = (await spRes.json()) as {
+            tracks?: {
+              items?: Array<{
+                id?: string;
+                name?: string;
+                uri?: string;
+                duration_ms?: number;
+                preview_url?: string | null;
+                external_urls?: { spotify?: string };
+                artists?: Array<{ name?: string }>;
+                album?: { name?: string; images?: Array<{ url?: string }> };
+              }>;
+            };
+          };
+          const tracks = (data.tracks?.items || [])
+            .filter((item) => item && item.id && item.name)
+            .map((item) => ({
+              id: item.id!,
+              name: item.name!,
+              artist: (item.artists || []).map((a) => a.name).filter(Boolean).join(', ') || 'Spotify',
+              album: item.album?.name || '',
+              image: item.album?.images?.[0]?.url || '',
+              uri: item.uri || `spotify:track:${item.id}`,
+              url: item.external_urls?.spotify || `https://open.spotify.com/track/${item.id}`,
+              durationMs: Number(item.duration_ms || 0),
+              previewUrl: item.preview_url || '',
+            }));
+          res.json({ ok: true, source: 'spotify', tracks });
+          return;
+        }
+      } catch {
+        // fallback cleanly to public catalog search below
+      }
+    }
+
+    // Public catalog search (works immediately without Spotify OAuth credentials)
+    try {
+      const dzRes = await fetch(
+        `https://api.deezer.com/search?${new URLSearchParams({ q, limit: '10' }).toString()}`
+      );
+      if (dzRes.ok) {
+        const dzJson = (await dzRes.json()) as {
+          data?: Array<{
+            id?: number | string;
+            title?: string;
+            duration?: number;
+            preview?: string;
+            link?: string;
+            artist?: { name?: string };
+            album?: { title?: string; cover_medium?: string; cover_small?: string };
+          }>;
+        };
+        const tracks = (dzJson.data || [])
+          .filter((item) => item && item.id && item.title)
+          .map((item) => ({
+            id: String(item.id),
+            name: String(item.title),
+            artist: item.artist?.name || 'Artis',
+            album: item.album?.title || '',
+            image: item.album?.cover_medium || item.album?.cover_small || '',
+            uri: '',
+            url: `https://open.spotify.com/search/${encodeURIComponent(`${item.title} ${item.artist?.name || ''}`)}`,
+            durationMs: Number(item.duration || 30) * 1000,
+            previewUrl: item.preview || '',
+          }));
+        if (tracks.length > 0) {
+          res.json({ ok: true, source: 'public', tracks });
+          return;
+        }
+      }
+    } catch {
+      // continue to iTunes fallback
+    }
+
+    try {
+      const itRes = await fetch(
+        `https://itunes.apple.com/search?${new URLSearchParams({
+          term: q,
+          media: 'music',
+          limit: '10',
+        }).toString()}`
+      );
+      if (itRes.ok) {
+        const itJson = (await itRes.json()) as {
+          results?: Array<{
+            trackId?: number;
+            trackName?: string;
+            artistName?: string;
+            collectionName?: string;
+            artworkUrl100?: string;
+            trackTimeMillis?: number;
+            previewUrl?: string;
+          }>;
+        };
+        const tracks = (itJson.results || [])
+          .filter((item) => item && item.trackId && item.trackName)
+          .map((item) => ({
+            id: String(item.trackId),
+            name: String(item.trackName),
+            artist: item.artistName || 'Artis',
+            album: item.collectionName || '',
+            image: item.artworkUrl100 || '',
+            uri: '',
+            url: `https://open.spotify.com/search/${encodeURIComponent(`${item.trackName} ${item.artistName || ''}`)}`,
+            durationMs: Number(item.trackTimeMillis || 30000),
+            previewUrl: item.previewUrl || '',
+          }));
+        res.json({ ok: true, source: 'public', tracks });
+        return;
+      }
+    } catch {
+      // fall through
+    }
+
+    res.status(502).json({ ok: false, error: 'Gagal mencari lagu. Silakan coba lagi.' });
+  });
+
+  app.post('/api/spotify/player/:action', async (req, res) => {
+    if (!isTrustedSameOriginBrowserRequest(req)) {
+      res.status(403).json({ ok: false, error: 'Akses ditolak.' });
+      return;
+    }
+    const active = await ensureFreshSpotifySession(req);
+    if (!active) {
+      res.status(401).json({ ok: false, error: 'Akun Spotify belum terhubung.' });
+      return;
+    }
+    const action = String(req.params.action || '').toLowerCase();
+    const body = (req.body || {}) as { contextUri?: string; trackUri?: string };
+    let endpoint = '';
+    let method: 'PUT' | 'POST' = 'POST';
+    let payload: string | undefined;
+
+    if (action === 'play') {
+      endpoint = 'https://api.spotify.com/v1/me/player/play';
+      method = 'PUT';
+      if (typeof body.contextUri === 'string' && /^spotify:(playlist|album):[A-Za-z0-9]+$/.test(body.contextUri)) {
+        payload = JSON.stringify({ context_uri: body.contextUri });
+      } else if (typeof body.trackUri === 'string' && /^spotify:track:[A-Za-z0-9]+$/.test(body.trackUri)) {
+        payload = JSON.stringify({ uris: [body.trackUri] });
+      }
+    } else if (action === 'pause') {
+      endpoint = 'https://api.spotify.com/v1/me/player/pause';
+      method = 'PUT';
+    } else if (action === 'next') {
+      endpoint = 'https://api.spotify.com/v1/me/player/next';
+      method = 'POST';
+    } else if (action === 'previous') {
+      endpoint = 'https://api.spotify.com/v1/me/player/previous';
+      method = 'POST';
+    } else {
+      res.status(400).json({ ok: false, error: 'Aksi pemutar tidak valid.' });
+      return;
+    }
+
+    try {
+      const spRes = await fetch(endpoint, {
+        method,
+        headers: {
+          Authorization: `Bearer ${active.bundle.accessToken}`,
+          ...(payload ? { 'Content-Type': 'application/json' } : {}),
+        },
+        ...(payload ? { body: payload } : {}),
+      });
+      if (spRes.status === 404 || spRes.status === 403) {
+        res.status(spRes.status).json({
+          ok: false,
+          error:
+            spRes.status === 404
+              ? 'Tidak ada perangkat Spotify aktif. Buka aplikasi Spotify atau gunakan pemutar Embed di bawah.'
+              : 'Kontrol jarak jauh membutuhkan Spotify Premium. Gunakan pemutar Embed langsung di sidebar!',
+        });
+        return;
+      }
+      res.json({ ok: spRes.ok });
+    } catch {
+      res.status(500).json({ ok: false, error: 'Gagal mengirim perintah ke Spotify.' });
     }
   });
 

@@ -8,12 +8,14 @@ import type { LiveTeachingSession, ParticipantRecord, SiteSettings } from '../fi
 import type { SmaGrade, StudyModule, TkaTrack } from '../data/academicCatalog';
 import {
   estimateQuestionCount,
+  extractDocxXmlTextWithEquations,
   extractPrintableTextFromBinary,
+  extractQuizQuestionsFromHtmlTables,
   formatTemplateContent,
   parseQuizCSV,
   parseQuizExcelRows,
   parseQuizJSON,
-  parseQuizText,
+  parseQuizTextDetailed,
   stripHtmlAndXmlToText,
   stripRtfToText,
 } from '../utils/quizLogic';
@@ -28,6 +30,7 @@ import {
 import {
   extractImageFileRegionsToQuestions,
   extractPdfQuestionImages,
+  extractPdfTextWithLayout,
 } from '../utils/pdfQuestionExtractor';
 import {
   buildPwaBuilderLaunchUrl,
@@ -279,6 +282,14 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
   const [isParsingFile, setIsParsingFile] = useState(false);
   const [parsingStatus, setParsingStatus] = useState('');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [uploadAuditSummary, setUploadAuditSummary] = useState<{
+    sourceName: string;
+    parsedCount: number;
+    expectedCount: number;
+    missingKeyNumbers: number[];
+    incompleteChoiceNumbers: number[];
+    methodLabel: string;
+  } | null>(null);
 
   // Study Material Upload Draft State
   type MaterialTarget =
@@ -751,6 +762,17 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
     onNotify(`Template .${format.toUpperCase()} berhasil diunduh!`, 'success');
   };
 
+  const buildIncompleteChoiceNumbers = (questions: QuizQuestion[]): number[] => {
+    const out: number[] = [];
+    questions.forEach((q, idx) => {
+      const firstFourFilled = [0, 1, 2, 3].every((cIdx) => (q.choices[cIdx] || '').trim().length > 0);
+      if (!firstFourFilled) {
+        out.push(idx + 1);
+      }
+    });
+    return out;
+  };
+
   const processUploadedFile = async (file: File) => {
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
     setIsParsingFile(true);
@@ -760,14 +782,26 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
       let parsed: QuizQuestion[] = [];
       let detectedTitle = '';
       let usedAI = false;
+      let expectedCountForAudit = 0;
+      let missingKeyNumbers: number[] = [];
+
+      const countCompleteQuestions = (qs: QuizQuestion[]) =>
+        qs.filter((q) => [0, 1, 2, 3].every((cIdx) => (q.choices[cIdx] || '').trim().length > 0)).length;
 
       const parseTextWithAIFallback = async (rawText: string, label: string) => {
         const expectedCount = estimateQuestionCount(rawText);
-        const localQs = parseQuizText(rawText);
-        const localMatchesExpected =
-          localQs.length > 0 && (expectedCount === 0 || localQs.length >= expectedCount);
+        if (expectedCount > expectedCountForAudit) {
+          expectedCountForAudit = expectedCount;
+        }
+        const detailed = parseQuizTextDetailed(rawText);
+        const localQs = detailed.questions;
+        const localComplete =
+          localQs.length > 0 &&
+          (expectedCount === 0 || localQs.length >= expectedCount) &&
+          detailed.incompleteChoiceIndices.length === 0;
 
-        if (localMatchesExpected) {
+        if (localComplete) {
+          missingKeyNumbers = detailed.missingKeyIndices.map((i) => i + 1);
           return localQs;
         }
         if (rawText.trim().length > 10) {
@@ -783,17 +817,40 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
               expectedCount: expectedCount > 0 ? expectedCount : undefined,
             });
             detectedTitle = aiRes.title || '';
-            usedAI = true;
-            if (aiRes.questions.length >= localQs.length) {
+            const aiCompleteCount = countCompleteQuestions(aiRes.questions);
+            const localCompleteCount = countCompleteQuestions(localQs);
+            if (
+              aiRes.questions.length > localQs.length ||
+              (aiRes.questions.length === localQs.length && aiCompleteCount > localCompleteCount)
+            ) {
+              usedAI = true;
+              missingKeyNumbers = [];
               return aiRes.questions;
             }
           } catch {
-            // Fall back to local parsed questions if server parser is unavailable
-            if (localQs.length > 0) return localQs;
+            if (localQs.length > 0) {
+              missingKeyNumbers = detailed.missingKeyIndices.map((i) => i + 1);
+              return localQs;
+            }
             throw new Error('Gagal membaca seluruh soal dari file.');
           }
         }
+        missingKeyNumbers = detailed.missingKeyIndices.map((i) => i + 1);
         return localQs;
+      };
+
+      const mergeMarkupWithTableQuestions = (
+        textQuestions: QuizQuestion[],
+        tableQuestions: QuizQuestion[],
+        rawImgs: string[]
+      ) => {
+        const chosen =
+          tableQuestions.length > textQuestions.length ||
+          (tableQuestions.length === textQuestions.length &&
+            countCompleteQuestions(tableQuestions) > countCompleteQuestions(textQuestions))
+            ? tableQuestions
+            : textQuestions;
+        return attachImagesToQuestions(chosen, rawImgs);
       };
 
       const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'heic', 'heif', 'avif'];
@@ -817,19 +874,32 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
       } else if (ext === 'docx') {
         const buffer = await file.arrayBuffer();
         const htmlRes = await mammoth.convertToHtml({ arrayBuffer: buffer });
-        const { textWithPlaceholders, images: rawImages } = extractHtmlImagesAndPlaceholders(
-          htmlRes.value
-        );
+        const { textWithPlaceholders, images: rawImages, tableQuestions } =
+          extractHtmlImagesAndPlaceholders(htmlRes.value);
         const compressedImages = await Promise.all(
           rawImages.map((img) => compressDataUrlImage(img, 720, 0.72))
         );
-        const extracted = await parseTextWithAIFallback(textWithPlaceholders, 'dokumen Word');
-        parsed = attachImagesToQuestions(extracted, compressedImages);
+        let sourceTextForParsing = textWithPlaceholders;
+        try {
+          const docxZip = await JSZip.loadAsync(buffer);
+          const docXml = await docxZip.files['word/document.xml']?.async('text');
+          if (docXml && /<m:oMath\b/i.test(docXml)) {
+            const xmlWithEquations = extractDocxXmlTextWithEquations(docXml);
+            if (xmlWithEquations.length >= 20) {
+              sourceTextForParsing = xmlWithEquations;
+            }
+          }
+        } catch {
+          // fallback cleanly to mammoth text
+        }
+        const extracted = await parseTextWithAIFallback(sourceTextForParsing, 'dokumen Word');
+        parsed = mergeMarkupWithTableQuestions(extracted, tableQuestions, compressedImages);
       } else if (ext === 'pptx' || ext === 'odt' || ext === 'odp' || ext === 'epub') {
         setParsingStatus(`Mengekstrak teks & gambar dari dokumen ${ext.toUpperCase()}...`);
         const zip = await JSZip.loadAsync(await file.arrayBuffer());
         const xmlFiles: string[] = [];
         const embeddedImages: string[] = [];
+        const epubTableQuestions: QuizQuestion[] = [];
 
         const zipImageToDataUrl = async (zipPath: string): Promise<string | null> => {
           const entry = zip.files[zipPath];
@@ -891,61 +961,124 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
             .filter((p) => /\.(?:xhtml|html|htm)$/i.test(p))
             .sort();
           for (const p of htmlPaths) {
-            const { textWithPlaceholders, images: rawImgs } = extractHtmlImagesAndPlaceholders(
-              await zip.files[p].async('text')
-            );
+            const {
+              textWithPlaceholders,
+              images: rawImgs,
+              tableQuestions: chapterTables,
+            } = extractHtmlImagesAndPlaceholders(await zip.files[p].async('text'));
             for (const img of rawImgs) {
               embeddedImages.push(await compressDataUrlImage(img, 720, 0.72));
             }
+            epubTableQuestions.push(...chapterTables);
             xmlFiles.push(textWithPlaceholders);
           }
         }
 
         const extractedText = xmlFiles.join('\n\n').trim();
         const extracted = await parseTextWithAIFallback(extractedText, `file .${ext.toUpperCase()}`);
-        parsed = attachImagesToQuestions(extracted, embeddedImages);
+        parsed = mergeMarkupWithTableQuestions(extracted, epubTableQuestions, embeddedImages);
       } else if (ext === 'pdf' || IMAGE_EXTS.includes(ext) || file.type.startsWith('image/')) {
         setParsingStatus(`Mengekstrak soal, gambar, pilihan & pembahasan dari ${file.name}...`);
         const isPdf = ext === 'pdf' || file.type === 'application/pdf';
         const pdfBuffer = isPdf ? await file.arrayBuffer() : null;
-        const fileBase64 = await fileToBase64(file);
-        const mimeType =
-          file.type ||
-          (isPdf
-            ? 'application/pdf'
-            : ext === 'png'
+
+        if (isPdf && pdfBuffer) {
+          const pdfLayout = await extractPdfTextWithLayout(pdfBuffer);
+          const expectedPdfCount = estimateQuestionCount(pdfLayout.text);
+          if (expectedPdfCount > expectedCountForAudit) {
+            expectedCountForAudit = expectedPdfCount;
+          }
+          const localPdf =
+            !pdfLayout.hasGarbledText && pdfLayout.totalChars >= 80
+              ? parseQuizTextDetailed(pdfLayout.text)
+              : null;
+          const localPdfComplete = Boolean(
+            localPdf &&
+              localPdf.questions.length > 0 &&
+              (expectedPdfCount === 0 || localPdf.questions.length >= expectedPdfCount) &&
+              localPdf.incompleteChoiceIndices.length === 0
+          );
+
+          if (localPdfComplete && localPdf) {
+            missingKeyNumbers = localPdf.missingKeyIndices.map((i) => i + 1);
+            if (pdfLayout.hasImages) {
+              try {
+                setParsingStatus('Memeriksa posisi gambar diagram pada PDF...');
+                const fileBase64 = await fileToBase64(file);
+                const aiImgRes = await callSmartAIParser({
+                  fileBase64,
+                  mimeType: 'application/pdf',
+                  fileName: file.name,
+                  expectedCount: localPdf.questions.length,
+                });
+                const mergedWithBoxes: ExtractedQuestionWithBBox[] = localPdf.questions.map(
+                  (q, idx) => ({
+                    ...q,
+                    imageBBox: aiImgRes.questions[idx]?.imageBBox,
+                  })
+                );
+                parsed = await extractPdfQuestionImages(pdfBuffer, mergedWithBoxes);
+              } catch {
+                parsed = localPdf.questions;
+              }
+            } else {
+              parsed = localPdf.questions;
+            }
+          } else {
+            const fileBase64 = await fileToBase64(file);
+            const aiRes = await callSmartAIParser({
+              fileBase64,
+              mimeType: 'application/pdf',
+              fileName: file.name,
+              expectedCount: expectedPdfCount > 0 ? expectedPdfCount : undefined,
+            });
+            const aiCompleteCount = countCompleteQuestions(aiRes.questions);
+            const localCompleteCount = localPdf ? countCompleteQuestions(localPdf.questions) : 0;
+            if (
+              localPdf &&
+              (localPdf.questions.length > aiRes.questions.length ||
+                (localPdf.questions.length === aiRes.questions.length &&
+                  localCompleteCount > aiCompleteCount))
+            ) {
+              missingKeyNumbers = localPdf.missingKeyIndices.map((i) => i + 1);
+              parsed = localPdf.questions;
+            } else {
+              parsed = await extractPdfQuestionImages(pdfBuffer, aiRes.questions);
+              detectedTitle = aiRes.title || '';
+              usedAI = true;
+            }
+          }
+        } else {
+          const fileBase64 = await fileToBase64(file);
+          const mimeType =
+            file.type ||
+            (ext === 'png'
               ? 'image/png'
               : ext === 'webp'
                 ? 'image/webp'
                 : ext === 'gif'
                   ? 'image/gif'
                   : 'image/jpeg');
-        const aiRes = await callSmartAIParser({
-          fileBase64,
-          mimeType,
-          fileName: file.name,
-        });
-
-        if (isPdf && pdfBuffer) {
-          const hasPdfBoxes = aiRes.questions.some((q) => Boolean(q.imageBBox));
-          if (hasPdfBoxes) {
-            setParsingStatus('Memotong & mengekstrak gambar diagram dari halaman PDF...');
+          const aiRes = await callSmartAIParser({
+            fileBase64,
+            mimeType,
+            fileName: file.name,
+          });
+          if (mimeType.startsWith('image/')) {
+            setParsingStatus('Mengekstrak area gambar untuk setiap soal...');
+            parsed = await extractImageFileRegionsToQuestions(
+              `data:${mimeType};base64,${fileBase64}`,
+              aiRes.questions
+            );
+          } else {
+            parsed = aiRes.questions;
           }
-          parsed = await extractPdfQuestionImages(pdfBuffer, aiRes.questions);
-        } else if (mimeType.startsWith('image/')) {
-          setParsingStatus('Mengekstrak area gambar untuk setiap soal...');
-          parsed = await extractImageFileRegionsToQuestions(
-            `data:${mimeType};base64,${fileBase64}`,
-            aiRes.questions
-          );
-        } else {
-          parsed = aiRes.questions;
+          detectedTitle = aiRes.title || '';
+          usedAI = true;
         }
-        detectedTitle = aiRes.title || '';
-        usedAI = true;
       } else if (ext === 'csv' || ext === 'tsv') {
         const raw = await file.text();
-        parsed = ext === 'csv' ? parseQuizCSV(raw) : [];
+        parsed = parseQuizCSV(raw);
         if (parsed.length === 0 && raw.trim()) {
           parsed = await parseTextWithAIFallback(raw, `file .${ext.toUpperCase()}`);
         }
@@ -964,15 +1097,20 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
         parsed = await parseTextWithAIFallback(cleaned, 'dokumen RTF');
       } else if (TEXT_MARKUP_EXTS.includes(ext)) {
         const rawMarkup = await file.text();
-        const { textWithPlaceholders, images: rawImgs } = extractHtmlImagesAndPlaceholders(rawMarkup);
+        const { textWithPlaceholders, images: rawImgs, tableQuestions } =
+          extractHtmlImagesAndPlaceholders(rawMarkup);
         const compressedImgs = await Promise.all(
           rawImgs.map((img) => compressDataUrlImage(img, 720, 0.72))
         );
+        const fallbackTables =
+          tableQuestions.length > 0
+            ? tableQuestions
+            : extractQuizQuestionsFromHtmlTables(rawMarkup).tableQuestions;
         const extracted = await parseTextWithAIFallback(
           textWithPlaceholders,
           `dokumen ${ext.toUpperCase()}`
         );
-        parsed = attachImagesToQuestions(extracted, compressedImgs);
+        parsed = mergeMarkupWithTableQuestions(extracted, fallbackTables, compressedImgs);
       } else if (ext === 'doc' || ext === 'ppt') {
         const bytes = new Uint8Array(await file.arrayBuffer());
         const extracted = extractPrintableTextFromBinary(bytes);
@@ -1007,7 +1145,17 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
           autoUploadedImgCount = uploadRes.uploadedCount;
         }
 
+        const startOffset = studioQuestions.length;
         onUpdateQuestions([...studioQuestions, ...parsed]);
+        setUploadAuditSummary({
+          sourceName: file.name,
+          parsedCount: parsed.length,
+          expectedCount: expectedCountForAudit > 0 ? expectedCountForAudit : parsed.length,
+          missingKeyNumbers: missingKeyNumbers.map((n) => startOffset + n),
+          incompleteChoiceNumbers: buildIncompleteChoiceNumbers(parsed).map((n) => startOffset + n),
+          methodLabel: usedAI ? 'Pembaca Cerdas AI' : '100% Verbatim Lokal',
+        });
+
         if (detectedTitle && !studioTitle.trim()) {
           onStudioTitleChange(detectedTitle);
         }
@@ -1018,7 +1166,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
               ? ` + ${rawImageTotal} gambar soal terpasang`
               : '';
         onNotify(
-          `Berhasil membaca ${parsed.length} soal${imgNote} dari ${file.name}${usedAI ? ' dengan Pembaca Cerdas AI' : ''}!`,
+          `Berhasil membaca ${parsed.length} soal${imgNote} dari ${file.name}${usedAI ? ' dengan Pembaca Cerdas AI' : ' (100% Verbatim)'}!`,
           'success'
         );
       }
@@ -1058,38 +1206,101 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
       return;
     }
 
-    if (!forceAI) {
-      const parsed = parseQuizText(clean);
-      if (parsed.length > 0) {
-        onUpdateQuestions([...studioQuestions, ...parsed]);
-        setPasteText('');
-        onNotify(
-          `Berhasil mengonversi ${parsed.length} soal (pilihan, jawaban & pembahasan) secara otomatis!`,
-          'success'
-        );
-        return;
-      }
+    const expectedCount = estimateQuestionCount(clean);
+    const detailed = !forceAI ? parseQuizTextDetailed(clean) : null;
+    const localComplete = Boolean(
+      detailed &&
+        detailed.questions.length > 0 &&
+        (expectedCount === 0 || detailed.questions.length >= expectedCount) &&
+        detailed.incompleteChoiceIndices.length === 0
+    );
+
+    if (!forceAI && localComplete && detailed) {
+      const startOffset = studioQuestions.length;
+      onUpdateQuestions([...studioQuestions, ...detailed.questions]);
+      setUploadAuditSummary({
+        sourceName: 'Teks Tempel',
+        parsedCount: detailed.questions.length,
+        expectedCount: expectedCount > 0 ? expectedCount : detailed.questions.length,
+        missingKeyNumbers: detailed.missingKeyIndices.map((i) => startOffset + i + 1),
+        incompleteChoiceNumbers: buildIncompleteChoiceNumbers(detailed.questions).map(
+          (n) => startOffset + n
+        ),
+        methodLabel: '100% Verbatim Lokal',
+      });
+      setPasteText('');
+      onNotify(
+        `Berhasil mengonversi ${detailed.questions.length} soal (100% verbatim) secara otomatis!`,
+        'success'
+      );
+      return;
     }
 
-    // Fallback or explicit Smart AI extraction for free-form text
+    // Fallback or explicit Smart AI extraction for free-form or incomplete text
     setIsParsingFile(true);
     setParsingStatus('Mengekstrak soal, pilihan, kunci jawaban & pembahasan dengan AI...');
     try {
-      const aiRes = await callSmartAIParser({ text: clean, fileName: 'teks-tempel.txt' });
-      if (aiRes.questions.length === 0) {
+      const aiRes = await callSmartAIParser({
+        text: clean,
+        fileName: 'teks-tempel.txt',
+        expectedCount: expectedCount > 0 ? expectedCount : undefined,
+      });
+      const fallbackQs =
+        detailed && detailed.questions.length > aiRes.questions.length
+          ? detailed.questions
+          : aiRes.questions;
+      const usedLocalOverAi = fallbackQs === detailed?.questions;
+
+      if (fallbackQs.length === 0) {
         onNotify('Tidak ditemukan soal yang bisa diekstrak dari teks tersebut.', 'warning');
         return;
       }
-      onUpdateQuestions([...studioQuestions, ...aiRes.questions]);
+      const startOffset = studioQuestions.length;
+      onUpdateQuestions([...studioQuestions, ...fallbackQs]);
+      setUploadAuditSummary({
+        sourceName: 'Teks Tempel',
+        parsedCount: fallbackQs.length,
+        expectedCount: expectedCount > 0 ? expectedCount : fallbackQs.length,
+        missingKeyNumbers:
+          usedLocalOverAi && detailed
+            ? detailed.missingKeyIndices.map((i) => startOffset + i + 1)
+            : [],
+        incompleteChoiceNumbers: buildIncompleteChoiceNumbers(fallbackQs).map(
+          (n) => startOffset + n
+        ),
+        methodLabel: usedLocalOverAi ? '100% Verbatim Lokal' : 'Pembaca Cerdas AI',
+      });
       if (aiRes.title && !studioTitle.trim()) {
         onStudioTitleChange(aiRes.title);
       }
       setPasteText('');
       onNotify(
-        `✨ Pembaca Cerdas AI berhasil mengekstrak ${aiRes.questions.length} soal lengkap!`,
+        usedLocalOverAi
+          ? `Berhasil mengonversi ${fallbackQs.length} soal secara otomatis!`
+          : `✨ Pembaca Cerdas AI berhasil mengekstrak ${fallbackQs.length} soal lengkap!`,
         'success'
       );
     } catch (err) {
+      if (detailed && detailed.questions.length > 0) {
+        const startOffset = studioQuestions.length;
+        onUpdateQuestions([...studioQuestions, ...detailed.questions]);
+        setUploadAuditSummary({
+          sourceName: 'Teks Tempel',
+          parsedCount: detailed.questions.length,
+          expectedCount: expectedCount > 0 ? expectedCount : detailed.questions.length,
+          missingKeyNumbers: detailed.missingKeyIndices.map((i) => startOffset + i + 1),
+          incompleteChoiceNumbers: buildIncompleteChoiceNumbers(detailed.questions).map(
+            (n) => startOffset + n
+          ),
+          methodLabel: '100% Verbatim Lokal',
+        });
+        setPasteText('');
+        onNotify(
+          `Berhasil mengonversi ${detailed.questions.length} soal dari teks yang ditempel.`,
+          'success'
+        );
+        return;
+      }
       const msg =
         err instanceof Error
           ? err.message
@@ -2224,13 +2435,81 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onUpdateQuestions([])}
+                  onClick={() => {
+                    onUpdateQuestions([]);
+                    setUploadAuditSummary(null);
+                  }}
                   className="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-bold text-xs transition whitespace-nowrap"
                 >
                   Kosongkan
                 </button>
               </div>
             </div>
+
+            {uploadAuditSummary && (
+              <div
+                id="studio-upload-audit-banner"
+                className={`p-3.5 rounded-2xl border text-xs space-y-1.5 anim-feedback-pop ${
+                  uploadAuditSummary.missingKeyNumbers.length > 0 ||
+                  uploadAuditSummary.incompleteChoiceNumbers.length > 0
+                    ? 'bg-amber-500/10 border-amber-400/45 text-amber-100'
+                    : 'bg-emerald-500/10 border-emerald-400/40 text-emerald-100'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-extrabold">
+                    ✓ Audit Hasil Upload ({uploadAuditSummary.sourceName}):{' '}
+                    {uploadAuditSummary.parsedCount} / {uploadAuditSummary.expectedCount} Soal ·{' '}
+                    <span className="text-sky-300">{uploadAuditSummary.methodLabel}</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setUploadAuditSummary(null)}
+                    className="text-[11px] font-bold text-slate-300 hover:text-white transition"
+                  >
+                    Tutup
+                  </button>
+                </div>
+                {uploadAuditSummary.missingKeyNumbers.length > 0 && (
+                  <p className="text-[11px] text-amber-200 flex flex-wrap items-center gap-1">
+                    <span>⚠️ Belum ada kunci jawaban eksplisit pada soal:</span>
+                    {uploadAuditSummary.missingKeyNumbers.slice(0, 12).map((num) => (
+                      <button
+                        key={`mk-${num}`}
+                        type="button"
+                        onClick={() =>
+                          document
+                            .getElementById(`studio-q-card-${num - 1}`)
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                        }
+                        className="px-1.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 font-bold"
+                      >
+                        #{num}
+                      </button>
+                    ))}
+                  </p>
+                )}
+                {uploadAuditSummary.incompleteChoiceNumbers.length > 0 && (
+                  <p className="text-[11px] text-rose-200 flex flex-wrap items-center gap-1">
+                    <span>⚠️ Pilihan A–D perlu dilengkapi pada soal:</span>
+                    {uploadAuditSummary.incompleteChoiceNumbers.slice(0, 12).map((num) => (
+                      <button
+                        key={`ic-${num}`}
+                        type="button"
+                        onClick={() =>
+                          document
+                            .getElementById(`studio-q-card-${num - 1}`)
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                        }
+                        className="px-1.5 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 font-bold"
+                      >
+                        #{num}
+                      </button>
+                    ))}
+                  </p>
+                )}
+              </div>
+            )}
 
             {studioQuestions.length > 0 && (
               <div className="flex flex-col sm:flex-row gap-2">
@@ -2393,7 +2672,11 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
                               type="text"
                               value={ch}
                               onChange={(e) => updateChoiceField(origIdx, cIdx, e.target.value)}
-                              placeholder={`Opsi ${LETTERS[cIdx]}`}
+                              placeholder={
+                                cIdx === 4
+                                  ? 'Opsi E (opsional jika 4 pilihan A–D)'
+                                  : `Opsi ${LETTERS[cIdx]}`
+                              }
                               className={`flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border text-xs outline-none focus:border-indigo-400 ${
                                 isKey
                                   ? 'border-emerald-500/60 text-emerald-100'

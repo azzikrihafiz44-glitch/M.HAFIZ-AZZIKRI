@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { ArrowUpRight, Download, ExternalLink, Monitor, Smartphone, X, Zap } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
 import { resolveDirectStoreLinks } from '../utils/appStoreDistribution';
+import { UI_TRANSLATIONS, type UserWebLanguage } from '../utils/webSettings';
 
 interface PWAInstallButtonProps {
   variant?: 'header' | 'card' | 'settings';
-  language?: 'id' | 'en';
+  language?: UserWebLanguage;
   playStoreUrl?: string;
   appStoreUrl?: string;
   microsoftStoreUrl?: string;
@@ -29,6 +30,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [guideTab, setGuideTab] = useState<StorePlatformTab>(() => (isIOS ? 'ios' : 'android'));
   const isEn = language === 'en';
+  const t = UI_TRANSLATIONS[language] || UI_TRANSLATIONS.id;
 
   const resolvedStores = resolveDirectStoreLinks({
     playStoreUrl,
@@ -155,8 +157,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           className="px-2.5 py-1.5 sm:py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-[11px] sm:text-xs font-semibold text-sky-100 transition whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-          <span className="hidden lg:inline">{isEn ? 'Get App' : 'Unduh App'}</span>
-          <span className="lg:hidden">App</span>
+          <span className="hidden lg:inline">{t.getAppLabel}</span>
+          <span className="lg:hidden">{t.appShortLabel}</span>
         </button>
       ) : variant === 'settings' ? (
         <div className="space-y-2.5 w-full">
@@ -169,7 +171,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               className="btn-gold w-full px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center justify-center gap-2"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isEn ? 'Install App Directly Now' : 'Pasang Aplikasi Langsung (1-Klik)'}</span>
+              <span>{t.installAppLabel}</span>
             </button>
           )}
         </div>
@@ -181,14 +183,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 <Smartphone className="w-4 h-4" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs sm:text-sm font-bold text-white">
-                  {isEn ? 'Hafiz Education App' : 'Aplikasi Multi-Platform'}
-                </p>
-                <p className="text-[11px] text-slate-300 mt-0.5">
-                  {isEn
-                    ? 'Available on Google Play, App Store, Microsoft Store & Offline PWA'
-                    : 'Tersedia di Google Play, App Store, Microsoft Store & Mode Offline'}
-                </p>
+                <p className="text-xs sm:text-sm font-bold text-white">{t.appMultiPlatform}</p>
+                <p className="text-[11px] text-slate-300 mt-0.5">{t.appMultiPlatformDesc}</p>
               </div>
             </div>
             {!isInstalled && (
@@ -201,12 +197,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 {isInstallable ? (
                   <>
                     <Zap className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                    <span>{isEn ? '1-Click Install' : 'Pasang 1-Klik'}</span>
+                    <span>{t.installAppLabel}</span>
                   </>
                 ) : (
                   <>
                     <Download className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-                    <span>{isEn ? 'Install App' : 'Pasang App'}</span>
+                    <span>{t.installAppLabel}</span>
                   </>
                 )}
               </button>
@@ -420,11 +416,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   );
 };
 
-export const OfflineIndicator: React.FC<{ language?: 'id' | 'en' }> = ({
+export const OfflineIndicator: React.FC<{ language?: UserWebLanguage }> = ({
   language = 'id',
 }) => {
   const isOnline = useOnlineStatus();
   if (isOnline) return null;
+  const t = UI_TRANSLATIONS[language] || UI_TRANSLATIONS.id;
 
   return (
     <div
@@ -433,11 +430,7 @@ export const OfflineIndicator: React.FC<{ language?: 'id' | 'en' }> = ({
       className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-[#071124] shadow-lg"
     >
       <span className="h-2.5 w-2.5 rounded-full bg-[#071124] animate-pulse" aria-hidden="true" />
-      <span>
-        {language === 'en'
-          ? 'Offline Mode — Locally cached data remains active'
-          : 'Mode Offline — Data tersimpan lokal tetap aktif'}
-      </span>
+      <span>{t.offlineMessage}</span>
     </div>
   );
 };

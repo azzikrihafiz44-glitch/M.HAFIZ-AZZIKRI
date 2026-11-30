@@ -25,14 +25,19 @@ import {
   getDocFromServer,
   getDocs,
   getFirestore,
+  initializeFirestore,
+  limit,
   onSnapshot,
   orderBy,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
   writeBatch,
+  type Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 import type { AvatarConfig, HistoryRecord, LobbyPlayer, QuizQuestion, QuizRoom } from './types/quiz';
@@ -61,7 +66,22 @@ export const GOOGLE_OAUTH_CLIENT_ID = firebaseConfig.oAuthClientId || '';
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId || '';
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+function createOptimizedFirestore(): Firestore {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      },
+      firebaseConfig.firestoreDatabaseId
+    );
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+}
+export const db = createOptimizedFirestore();
 export const auth = getAuth(app);
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 export const googleProvider = new GoogleAuthProvider();
@@ -463,7 +483,7 @@ export async function saveHistoryToFirestore(record: HistoryRecord): Promise<voi
 export async function listHistoryFromFirestore(): Promise<HistoryRecord[]> {
   const path = 'history';
   try {
-    const q = query(collection(db, 'history'), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, 'history'), orderBy('createdAt', 'desc'), limit(500));
     const snap = await getDocs(q);
     return snap.docs.map((d) => {
       const data = d.data();
@@ -499,11 +519,14 @@ export async function clearAllHistoryFromFirestore(recordIds: string[]): Promise
   if (recordIds.length === 0) return;
   const path = 'history';
   try {
-    const batch = writeBatch(db);
-    for (const id of recordIds.slice(0, 450)) {
-      batch.delete(doc(db, 'history', id));
+    const CHUNK = 450;
+    for (let i = 0; i < recordIds.length; i += CHUNK) {
+      const batch = writeBatch(db);
+      for (const id of recordIds.slice(i, i + CHUNK)) {
+        batch.delete(doc(db, 'history', id));
+      }
+      await batch.commit();
     }
-    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -681,6 +704,29 @@ export interface LoadedParticipantProfile {
   savedSkdSummary?: SavedSkdSummary;
 }
 
+const knownProfileExists = new Set<string>();
+const lastSavedProfileSignature = new Map<string, string>();
+
+export function buildProfileSignature(
+  displayName: string,
+  avatar: AvatarConfig,
+  metaInput?: {
+    username?: string;
+    photoUrl?: string;
+    school?: string;
+    phone?: string;
+    targetTrack?: ParticipantTargetTrack;
+    targetCampus?: string;
+    authMethod?: 'password' | 'google' | 'email';
+    savedSkdSummary?: SavedSkdSummary;
+  }
+): string {
+  const cleanName = displayName.trim().slice(0, 60) || 'Peserta';
+  const cleanAvatar = sanitizeAvatarForFirestore(avatar);
+  const meta = sanitizeParticipantProfileMeta(metaInput);
+  return JSON.stringify({ cleanName, cleanAvatar, meta });
+}
+
 export async function loadUserProfileFromFirestore(
   uid: string
 ): Promise<LoadedParticipantProfile | null> {
@@ -689,6 +735,7 @@ export async function loadUserProfileFromFirestore(
   try {
     const snap = await getDoc(doc(db, 'users', cleanUid));
     if (!snap.exists()) return null;
+    knownProfileExists.add(cleanUid);
     const data = snap.data();
     const meta = sanitizeParticipantProfileMeta({
       username: typeof data.username === 'string' ? data.username : '',
@@ -703,7 +750,7 @@ export async function loadUserProfileFromFirestore(
           ? (data.savedSkdSummary as Partial<SavedSkdSummary>)
           : undefined,
     });
-    return {
+    const loaded: LoadedParticipantProfile = {
       displayName: String(data.displayName || ''),
       username: meta.username || undefined,
       photoUrl: meta.photoUrl || undefined,
@@ -715,6 +762,13 @@ export async function loadUserProfileFromFirestore(
       authMethod: meta.authMethod,
       savedSkdSummary: meta.savedSkdSummary,
     };
+    if (loaded.avatar) {
+      lastSavedProfileSignature.set(
+        cleanUid,
+        buildProfileSignature(loaded.displayName, loaded.avatar, meta)
+      );
+    }
+    return loaded;
   } catch (err) {
     console.warn('Unable to load user profile:', err);
     return null;
@@ -739,13 +793,17 @@ export async function saveUserProfileToFirestore(
 ): Promise<void> {
   const cleanUid = uid.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
   if (!cleanUid || !email) return;
-  const ref = doc(db, 'users', cleanUid);
+
   const cleanName = displayName.trim().slice(0, 60) || email.split('@')[0] || 'Peserta';
   const cleanAvatar = sanitizeAvatarForFirestore(avatar);
   const meta = sanitizeParticipantProfileMeta(metaInput);
+  const signature = buildProfileSignature(cleanName, cleanAvatar, meta);
+  if (lastSavedProfileSignature.get(cleanUid) === signature) {
+    return;
+  }
 
+  const ref = doc(db, 'users', cleanUid);
   try {
-    const existingSnap = await getDoc(ref);
     const payload: Record<string, unknown> = {
       displayName: cleanName,
       avatar: cleanAvatar,
@@ -764,7 +822,19 @@ export async function saveUserProfileToFirestore(
       payload.savedSkdSummary = meta.savedSkdSummary;
     }
 
+    if (knownProfileExists.has(cleanUid)) {
+      try {
+        await updateDoc(ref, payload);
+        lastSavedProfileSignature.set(cleanUid, signature);
+        return;
+      } catch {
+        knownProfileExists.delete(cleanUid);
+      }
+    }
+
+    const existingSnap = await getDoc(ref);
     if (existingSnap.exists()) {
+      knownProfileExists.add(cleanUid);
       await updateDoc(ref, payload);
     } else {
       await setDoc(ref, {
@@ -772,7 +842,9 @@ export async function saveUserProfileToFirestore(
         email: email.slice(0, 200),
         ...payload,
       });
+      knownProfileExists.add(cleanUid);
     }
+    lastSavedProfileSignature.set(cleanUid, signature);
   } catch (err) {
     console.warn('Unable to save user profile:', err);
   }
@@ -810,7 +882,11 @@ export async function listUserHistoryFromFirestore(uid: string): Promise<History
   const cleanUid = uid.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
   if (!cleanUid) return [];
   try {
-    const q = query(collection(db, 'users', cleanUid, 'history'), orderBy('createdAt', 'desc'));
+    const q = query(
+      collection(db, 'users', cleanUid, 'history'),
+      orderBy('createdAt', 'desc'),
+      limit(250)
+    );
     const snap = await getDocs(q);
     return snap.docs.map((d) => {
       const data = d.data();
@@ -857,14 +933,17 @@ export async function clearAllUserHistoryFromFirestore(
   if (!cleanUid || recordIds.length === 0) return;
   const path = `users/${cleanUid}/history`;
   try {
-    const batch = writeBatch(db);
-    for (const rawId of recordIds.slice(0, 450)) {
-      const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
-      if (safeId) {
-        batch.delete(doc(db, 'users', cleanUid, 'history', safeId));
+    const CHUNK = 450;
+    for (let i = 0; i < recordIds.length; i += CHUNK) {
+      const batch = writeBatch(db);
+      for (const rawId of recordIds.slice(i, i + CHUNK)) {
+        const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+        if (safeId) {
+          batch.delete(doc(db, 'users', cleanUid, 'history', safeId));
+        }
       }
+      await batch.commit();
     }
-    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -1185,8 +1264,11 @@ export async function clearAllParticipantsFromFirestore(uids: string[]): Promise
     .map((u) => u.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128))
     .filter(Boolean);
   if (cleanUids.length === 0) return;
-  for (const uid of cleanUids) {
-    await deleteParticipantFromFirestore(uid);
+  const CONCURRENCY = 8;
+  for (let i = 0; i < cleanUids.length; i += CONCURRENCY) {
+    await Promise.all(
+      cleanUids.slice(i, i + CONCURRENCY).map((uid) => deleteParticipantFromFirestore(uid))
+    );
   }
 }
 

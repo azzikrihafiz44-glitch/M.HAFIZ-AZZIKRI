@@ -61,8 +61,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           aria-live="assertive"
           className="fixed inset-0 z-50 bg-[#050b18]/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center select-none"
         >
-          <div className="space-y-4 max-w-lg">
-            <p className="text-sm sm:text-base font-extrabold uppercase tracking-[0.25em] text-sky-200">
+          <div className="space-y-4 max-w-lg anim-pop-in">
+            <p className="text-sm sm:text-base font-extrabold uppercase tracking-[0.25em] text-amber-200">
               {countdownValue === 'go' ? 'ARENA KUIS DIMULAI!' : 'KUIS SEGERA DIMULAI'}
             </p>
             {countdownValue === 'go' ? (
@@ -72,7 +72,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             ) : (
               <div
                 key={countdownValue}
-                className="w-40 h-40 sm:w-52 sm:h-52 mx-auto rounded-full bg-[#0b1b3a] border-4 border-sky-400 shadow-[0_0_50px_rgba(56,189,248,0.35)] flex items-center justify-center animate-pulse"
+                className="w-40 h-40 sm:w-52 sm:h-52 mx-auto rounded-full bg-[#042a27] border-4 border-amber-400 shadow-[0_0_50px_rgba(251,191,36,0.35)] flex items-center justify-center animate-pulse"
               >
                 <span className="text-7xl sm:text-9xl font-black text-white tabular-nums">
                   {countdownValue}
@@ -170,7 +170,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
       {showAvatarPicker && (
         <div
           id="lobby-avatar-picker"
-          className="glass-card p-5 rounded-3xl border border-white/15 space-y-4"
+          className="glass-card anim-pop-in p-5 rounded-3xl border border-amber-400/25 space-y-4"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -275,16 +275,17 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           id="lobby-participants-grid"
           className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
         >
-          {players.map((p) => {
+          {players.map((p, idx) => {
             const charItem = findWardrobeItem(p.avatar.characterId, CHARACTER_ITEMS);
-            const ringColor = charItem?.color || p.avatar.skinColor || '#38bdf8';
+            const ringColor = charItem?.color || p.avatar.skinColor || '#34d399';
             return (
               <div
                 key={p.id}
-                className={`p-4 rounded-2xl border flex flex-col items-center text-center gap-3 transition ${
+                style={{ '--stagger': idx % 10 } as React.CSSProperties}
+                className={`anim-card-enter p-4 rounded-2xl border flex flex-col items-center text-center gap-3 transition hover:-translate-y-1 ${
                   p.isLocal
-                    ? 'bg-sky-500/15 border-sky-400/55 shadow-[0_0_24px_rgba(56,189,248,0.18)]'
-                    : 'bg-[#09162e]/85 border-sky-400/15 hover:border-sky-400/35'
+                    ? 'bg-emerald-500/15 border-amber-400/60 shadow-[0_0_24px_rgba(251,191,36,0.18)]'
+                    : 'bg-[#042421]/85 border-emerald-400/20 hover:border-amber-400/40'
                 }`}
               >
                 <div

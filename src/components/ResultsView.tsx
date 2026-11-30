@@ -47,12 +47,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const handleDownloadPNG = () => {
     if (!canvasRef.current) return;
     const safeName = certificateData.playerName.replace(/[^a-zA-Z0-9_-]/g, '_') || 'Peserta';
-    downloadCanvasPNG(canvasRef.current, `Sertifikat_Astronot_Hafiz_Education_${safeName}.png`);
+    downloadCanvasPNG(canvasRef.current, `Sertifikat_Islami_Hafiz_Education_${safeName}.png`);
   };
 
   const handlePrint = () => {
     if (!canvasRef.current) return;
-    printCanvasCertificate(canvasRef.current, `Sertifikat Astronot - ${certificateData.playerName}`);
+    printCanvasCertificate(canvasRef.current, `Sertifikat Islami - ${certificateData.playerName}`);
   };
 
   const renderAvatar = (entry?: LeaderboardEntry, sizeClass = 'w-11 h-11 text-sm') => {
@@ -62,13 +62,13 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         <img
           src={entry.photoUrl}
           alt={entry.name}
-          className={`${sizeClass} rounded-full object-cover border border-sky-400/35 bg-[#071124] shrink-0`}
+          className={`${sizeClass} rounded-full object-cover border border-amber-400/45 bg-[#021d1c] shrink-0`}
         />
       );
     }
     return (
       <div
-        className={`${sizeClass} rounded-full bg-[#0d1f42] border border-sky-400/25 flex items-center justify-center font-bold text-sky-100 shrink-0`}
+        className={`${sizeClass} rounded-full bg-[#063530] border border-emerald-400/35 flex items-center justify-center font-bold text-amber-200 shrink-0`}
       >
         {(entry.name || 'P').slice(0, 2).toUpperCase()}
       </div>
@@ -78,38 +78,50 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   return (
     <section id="view-results" className="space-y-8">
       <div className="text-center space-y-2.5">
-        <p className="text-sky-300 text-xs font-semibold tracking-widest uppercase">
-          Hasil Akhir &amp; Papan Peringkat Resmi
+        <p className="text-amber-300 text-xs font-semibold tracking-widest uppercase">
+          ۞ Alhamdulillah · Hasil Akhir &amp; Papan Peringkat Resmi ۞
         </p>
         <h2 className="font-display text-3xl sm:text-4xl font-bold text-gold-gradient">
-          Selamat Menyelesaikan Misi Kuis
+          Selamat Menyelesaikan Evaluasi Belajar
         </h2>
         <p className="text-slate-300 text-sm max-w-xl mx-auto">
-          Lihat peringkatmu di podium kehormatan dan unduh E-Sertifikat Astronot resmi dari Hafiz Education.
+          Lihat peringkatmu di podium kehormatan dan unduh E-Sertifikat Islami resmi dari Hafiz Education.
         </p>
       </div>
 
       {/* 4 Summary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
-        <div className="glass-card p-5 rounded-2xl text-center">
+        <div
+          className="glass-card anim-card-enter p-5 rounded-2xl text-center"
+          style={{ '--stagger': 0 } as React.CSSProperties}
+        >
           <p className="text-xs text-slate-300 font-medium">Nilai Akhir (0–100)</p>
           <p id="res-final-grade" className="font-display text-3xl sm:text-4xl font-bold text-emerald-300 mt-1.5 tabular-nums">
             {finalGrade}
           </p>
         </div>
-        <div className="glass-card p-5 rounded-2xl text-center">
+        <div
+          className="glass-card anim-card-enter p-5 rounded-2xl text-center"
+          style={{ '--stagger': 1 } as React.CSSProperties}
+        >
           <p className="text-xs text-slate-300 font-medium">Total Poin</p>
           <p id="res-total-points" className="font-display text-3xl sm:text-4xl font-bold text-white mt-1.5 tabular-nums">
             {totalPoints}
           </p>
         </div>
-        <div className="glass-card p-5 rounded-2xl text-center">
+        <div
+          className="glass-card anim-card-enter p-5 rounded-2xl text-center"
+          style={{ '--stagger': 2 } as React.CSSProperties}
+        >
           <p className="text-xs text-slate-300 font-medium">Jawaban Benar</p>
-          <p id="res-correct-ratio" className="font-display text-3xl sm:text-4xl font-bold text-sky-300 mt-1.5 tabular-nums">
+          <p id="res-correct-ratio" className="font-display text-3xl sm:text-4xl font-bold text-teal-300 mt-1.5 tabular-nums">
             {correctCount}/{totalQuestions}
           </p>
         </div>
-        <div className="glass-card p-5 rounded-2xl text-center">
+        <div
+          className="glass-card anim-card-enter p-5 rounded-2xl text-center"
+          style={{ '--stagger': 3 } as React.CSSProperties}
+        >
           <p className="text-xs text-slate-300 font-medium">Peringkat Room</p>
           <p id="res-rank-badge" className="font-display text-3xl sm:text-4xl font-bold text-gold-gradient mt-1.5 tabular-nums">
             #{rank}
@@ -141,35 +153,44 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           {/* 3-Place Podium with Participant Photos */}
           <div id="results-podium" className="grid grid-cols-3 gap-3 items-end pt-4 px-2">
             {/* 2nd Place */}
-            <div className="flex flex-col items-center gap-1.5">
-              {top2 && renderAvatar(top2, 'w-11 h-11 text-xs ring-2 ring-sky-400/50')}
-              <p className="text-xs font-bold text-sky-100 text-center truncate w-full">
+            <div
+              className="flex flex-col items-center gap-1.5 anim-podium-rise"
+              style={{ '--stagger': 1 } as React.CSSProperties}
+            >
+              {top2 && renderAvatar(top2, 'w-11 h-11 text-xs ring-2 ring-emerald-400/55')}
+              <p className="text-xs font-bold text-emerald-100 text-center truncate w-full">
                 {top2?.name ?? '—'}
               </p>
-              <p className="text-[11px] text-sky-300 tabular-nums mb-1">
+              <p className="text-[11px] text-emerald-300 tabular-nums mb-1">
                 {top2 ? `${top2.points} pts` : ''}
               </p>
-              <div className="w-full h-24 rounded-t-2xl bg-gradient-to-b from-sky-400/30 via-sky-500/15 to-[#09162e]/95 border border-sky-400/45 flex items-center justify-center font-display font-bold text-2xl text-sky-200">
+              <div className="w-full h-24 rounded-t-2xl bg-gradient-to-b from-emerald-400/30 via-emerald-500/15 to-[#021d1c]/95 border border-emerald-400/45 flex items-center justify-center font-display font-bold text-2xl text-emerald-200">
                 2
               </div>
             </div>
 
             {/* 1st Place */}
-            <div className="flex flex-col items-center gap-1.5">
-              {top1 && renderAvatar(top1, 'w-14 h-14 text-sm ring-2 ring-amber-400/75')}
+            <div
+              className="flex flex-col items-center gap-1.5 anim-podium-rise"
+              style={{ '--stagger': 0 } as React.CSSProperties}
+            >
+              {top1 && renderAvatar(top1, 'w-14 h-14 text-sm ring-2 ring-amber-400/80')}
               <p className="text-xs sm:text-sm font-bold text-amber-200 text-center truncate w-full">
                 {top1?.name ?? '—'}
               </p>
               <p className="text-[11px] text-amber-300 tabular-nums mb-1">
                 {top1 ? `${top1.points} pts` : ''}
               </p>
-              <div className="w-full h-32 rounded-t-2xl bg-gradient-to-b from-amber-400/35 via-amber-500/20 to-[#09162e]/95 border border-amber-400/60 flex items-center justify-center font-display font-bold text-3xl text-amber-200 shadow-[0_0_25px_rgba(251,191,36,0.2)]">
+              <div className="w-full h-32 rounded-t-2xl bg-gradient-to-b from-amber-400/35 via-amber-500/20 to-[#021d1c]/95 border border-amber-400/60 flex items-center justify-center font-display font-bold text-3xl text-amber-200 shadow-[0_0_25px_rgba(251,191,36,0.24)] anim-badge-glow">
                 1
               </div>
             </div>
 
             {/* 3rd Place */}
-            <div className="flex flex-col items-center gap-1.5">
+            <div
+              className="flex flex-col items-center gap-1.5 anim-podium-rise"
+              style={{ '--stagger': 2 } as React.CSSProperties}
+            >
               {top3 && renderAvatar(top3, 'w-11 h-11 text-xs ring-2 ring-teal-400/50')}
               <p className="text-xs font-bold text-teal-100 text-center truncate w-full">
                 {top3?.name ?? '—'}
@@ -177,7 +198,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               <p className="text-[11px] text-teal-300 tabular-nums mb-1">
                 {top3 ? `${top3.points} pts` : ''}
               </p>
-              <div className="w-full h-20 rounded-t-2xl bg-gradient-to-b from-teal-400/25 via-teal-500/10 to-[#09162e]/95 border border-teal-400/40 flex items-center justify-center font-display font-bold text-2xl text-teal-200">
+              <div className="w-full h-20 rounded-t-2xl bg-gradient-to-b from-teal-400/25 via-teal-500/10 to-[#021d1c]/95 border border-teal-400/40 flex items-center justify-center font-display font-bold text-2xl text-teal-200">
                 3
               </div>
             </div>
@@ -246,21 +267,21 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           </div>
         </div>
 
-        {/* Astronaut Certificate Column */}
+        {/* Islamic Certificate Column */}
         <div className="lg:col-span-6 hero-glow-card holo-top-beam p-6 rounded-3xl flex flex-col justify-between space-y-5">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-xl font-bold text-white">
-                Sertifikat Digital Tema Astronot
+                Sertifikat Digital Tema Islami
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">
-                Edisi Galaxy Mission · HD PNG Siap Cetak
+                Edisi Cahaya Ilmu · HD PNG Siap Cetak
               </p>
             </div>
-            <span className="text-sky-300 text-xs font-semibold whitespace-nowrap">HD 1200×848</span>
+            <span className="text-amber-300 text-xs font-semibold whitespace-nowrap">HD 1200×848</span>
           </div>
 
-          <div className="rounded-2xl overflow-hidden border border-sky-400/25 bg-[#071124] p-2 shadow-xl">
+          <div className="rounded-2xl overflow-hidden border border-amber-400/30 bg-[#021a19] p-2 shadow-xl">
             <canvas
               ref={canvasRef}
               id="certificate-canvas"
@@ -278,12 +299,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 onClick={handleDownloadPNG}
                 className="btn-gold flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm flex items-center justify-center whitespace-nowrap"
               >
-                Unduh Sertifikat Astronot (PNG)
+                Unduh Sertifikat Islami (PNG)
               </button>
               <button
                 type="button"
                 onClick={handlePrint}
-                className="py-3.5 px-5 rounded-2xl bg-[#0d1f42] hover:bg-[#142c5c] border border-sky-400/25 text-sky-100 font-semibold text-sm flex items-center justify-center transition whitespace-nowrap"
+                className="py-3.5 px-5 rounded-2xl bg-[#063530] hover:bg-[#094a43] border border-amber-400/25 text-amber-100 font-semibold text-sm flex items-center justify-center transition whitespace-nowrap"
               >
                 Cetak / PDF
               </button>

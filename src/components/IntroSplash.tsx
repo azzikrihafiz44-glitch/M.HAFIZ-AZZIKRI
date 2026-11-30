@@ -11,7 +11,6 @@ interface Star {
   y: number;
   r: number;
   twinklePhase: number;
-  speed: number;
   color: string;
 }
 
@@ -20,7 +19,7 @@ interface BurstRay {
   speed: number;
   length: number;
   width: number;
-  hue: 'cyan' | 'gold' | 'white';
+  hue: 'emerald' | 'gold' | 'white';
   delay: number;
 }
 
@@ -125,7 +124,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
     };
   }, [done, skip, hasCustomVideo, triggerExit]);
 
-  // Cosmic 60fps Canvas matching the 4-stage Cosmic Supernova & Twin Orbital Ring Intro Video
+  // 60fps Islamic Emerald-Gold Noor & Rub el Hizb Mandala Canvas
   useEffect(() => {
     if (done || skip || hasCustomVideo) return;
     const canvas = canvasRef.current;
@@ -137,32 +136,35 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
     let rafId = 0;
     const startTime = performance.now();
 
-    const stars: Star[] = Array.from({ length: 120 }, (_, i) => ({
+    const stars: Star[] = Array.from({ length: 110 }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
       r: 0.7 + Math.random() * 1.7,
       twinklePhase: i * 0.43,
-      speed: 0.002 + Math.random() * 0.006,
       color:
-        i % 7 === 0 ? 'rgba(253, 224, 71, 0.95)' : i % 4 === 0 ? 'rgba(125, 211, 252, 0.9)' : 'rgba(255, 255, 255, 0.85)',
+        i % 4 === 0
+          ? 'rgba(253, 224, 71, 0.95)'
+          : i % 3 === 0
+            ? 'rgba(110, 231, 183, 0.9)'
+            : 'rgba(255, 251, 235, 0.85)',
     }));
 
-    const burstRays: BurstRay[] = Array.from({ length: 140 }, (_, i) => ({
-      angle: (i / 140) * Math.PI * 2 + (Math.random() - 0.5) * 0.06,
-      speed: 210 + Math.random() * 480,
-      length: 34 + Math.random() * 125,
-      width: 1.2 + Math.random() * 2.6,
-      hue: i % 3 === 0 ? 'gold' : i % 5 === 0 ? 'white' : 'cyan',
+    const burstRays: BurstRay[] = Array.from({ length: 128 }, (_, i) => ({
+      angle: (i / 128) * Math.PI * 2 + (Math.random() - 0.5) * 0.05,
+      speed: 200 + Math.random() * 440,
+      length: 34 + Math.random() * 115,
+      width: 1.2 + Math.random() * 2.5,
+      hue: i % 2 === 0 ? 'gold' : i % 5 === 0 ? 'white' : 'emerald',
       delay: Math.random() * 0.16,
     }));
 
-    const orbParticles: OrbitalParticle[] = Array.from({ length: 42 }, (_, i) => ({
-      angle: (i / 42) * Math.PI * 2,
+    const orbParticles: OrbitalParticle[] = Array.from({ length: 40 }, (_, i) => ({
+      angle: (i / 40) * Math.PI * 2,
       radiusScale: 0.94 + Math.random() * 0.14,
       tilt: i % 2 === 0 ? -0.36 : 0.42,
-      speed: (i % 2 === 0 ? 1 : -1) * (0.9 + Math.random() * 0.65),
+      speed: (i % 2 === 0 ? 1 : -1) * (0.85 + Math.random() * 0.6),
       size: 1.5 + Math.random() * 2.2,
-      color: i % 2 === 0 ? 'rgba(251, 191, 36, 0.95)' : 'rgba(103, 232, 249, 0.95)',
+      color: i % 2 === 0 ? 'rgba(251, 191, 36, 0.95)' : 'rgba(52, 211, 153, 0.95)',
     }));
 
     const resize = () => {
@@ -173,6 +175,29 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
     };
     resize();
     window.addEventListener('resize', resize);
+
+    const drawRubElHizb = (
+      cx: number,
+      cy: number,
+      halfSize: number,
+      rotation: number,
+      strokeColor: string,
+      alpha: number,
+      lineWidth = 1.6
+    ) => {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+
+      ctx.strokeRect(-halfSize, -halfSize, halfSize * 2, halfSize * 2);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeRect(-halfSize, -halfSize, halfSize * 2, halfSize * 2);
+      ctx.restore();
+    };
 
     const drawRing3D = (
       cx: number,
@@ -190,7 +215,6 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
       ctx.translate(cx, cy);
       ctx.rotate(rotation);
 
-      // Soft outer halo stroke (fast without shadowBlur)
       ctx.globalAlpha = alpha * 0.28;
       ctx.strokeStyle = colorGlow;
       ctx.lineWidth = 11;
@@ -198,15 +222,13 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
       ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Main luminous ring
       ctx.globalAlpha = alpha * 0.85;
       ctx.strokeStyle = colorOuter;
-      ctx.lineWidth = 3.4;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Crisp inner filament
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = colorCore;
       ctx.lineWidth = 1.4;
@@ -233,25 +255,25 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
 
       ctx.clearRect(0, 0, w, h);
 
-      // Deep space background + nebula haze
-      const bgGrad = ctx.createRadialGradient(cx, cy, 16, cx, cy, Math.max(w, h) * 0.8);
-      bgGrad.addColorStop(0, '#0c1c3b');
-      bgGrad.addColorStop(0.45, '#070f23');
-      bgGrad.addColorStop(1, '#02050d');
+      // Deep Islamic Mosque Emerald Backdrop
+      const bgGrad = ctx.createRadialGradient(cx, cy, 16, cx, cy, Math.max(w, h) * 0.85);
+      bgGrad.addColorStop(0, '#073c36');
+      bgGrad.addColorStop(0.45, '#03211e');
+      bgGrad.addColorStop(1, '#011110');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle indigo-cyan & gold-teal cosmic nebula wisps
+      // Warm Gold & Emerald Noor Haze
       const neb1 = ctx.createRadialGradient(w * 0.25, h * 0.3, 10, w * 0.25, h * 0.3, w * 0.42);
-      neb1.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
-      neb1.addColorStop(0.5, 'rgba(99, 102, 241, 0.08)');
+      neb1.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+      neb1.addColorStop(0.5, 'rgba(20, 184, 166, 0.08)');
       neb1.addColorStop(1, 'transparent');
       ctx.fillStyle = neb1;
       ctx.fillRect(0, 0, w, h);
 
       const neb2 = ctx.createRadialGradient(w * 0.78, h * 0.7, 10, w * 0.78, h * 0.7, w * 0.45);
-      neb2.addColorStop(0, 'rgba(251, 191, 36, 0.11)');
-      neb2.addColorStop(0.5, 'rgba(20, 184, 166, 0.08)');
+      neb2.addColorStop(0, 'rgba(251, 191, 36, 0.14)');
+      neb2.addColorStop(0.5, 'rgba(5, 150, 105, 0.08)');
       neb2.addColorStop(1, 'transparent');
       ctx.fillStyle = neb2;
       ctx.fillRect(0, 0, w, h);
@@ -267,35 +289,56 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
       }
       ctx.globalAlpha = 1;
 
-      // Stage 1 (0.0s - 1.3s): Bottom-left diagonal starlight flare
+      // Rotating Islamic 8-Pointed Rub el Hizb Mandala behind Emblem
+      const mandalaScale = Math.min(1, elapsedSec / 0.8);
+      drawRubElHizb(
+        cx,
+        cy,
+        emblemHalf * 1.48 * (0.85 + 0.15 * mandalaScale),
+        elapsedSec * 0.18,
+        'rgba(251, 191, 36, 0.42)',
+        0.55 * mandalaScale,
+        1.8
+      );
+      drawRubElHizb(
+        cx,
+        cy,
+        emblemHalf * 1.24 * (0.85 + 0.15 * mandalaScale),
+        -elapsedSec * 0.24,
+        'rgba(52, 211, 153, 0.38)',
+        0.5 * mandalaScale,
+        1.3
+      );
+
+      // Stage 1 (0.0s - 1.3s): Golden Diagonal Noor Flare
       if (elapsedSec < 1.45) {
         const flareAlpha = Math.max(0, 1 - elapsedSec / 1.4);
         const fx = w * 0.14 + elapsedSec * 42;
         const fy = h * 0.82 - elapsedSec * 32;
         const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, 120);
-        fg.addColorStop(0, `rgba(255, 255, 255, ${flareAlpha})`);
-        fg.addColorStop(0.25, `rgba(125, 211, 252, ${flareAlpha * 0.78})`);
+        fg.addColorStop(0, `rgba(255, 251, 235, ${flareAlpha})`);
+        fg.addColorStop(0.25, `rgba(251, 191, 36, ${flareAlpha * 0.78})`);
         fg.addColorStop(1, 'transparent');
         ctx.fillStyle = fg;
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Stage 2 (0.7s - 2.35s): Swirling Golden & Cyan Plasma Lightning Rings around Emblem
+      // Stage 2 (0.7s - 2.35s): Golden & Emerald Noor Aura Waves around Emblem
       if (elapsedSec >= 0.7 && elapsedSec <= 2.35) {
         const localT = (elapsedSec - 0.7) / 1.65;
         const auraAlpha = Math.sin(Math.min(1, localT) * Math.PI);
-        const ringR = emblemHalf * (1.14 + 0.06 * Math.sin(elapsedSec * 6));
+        const ringR = emblemHalf * (1.14 + 0.06 * Math.sin(elapsedSec * 5));
 
         ctx.save();
         for (let k = 0; k < 2; k++) {
           ctx.beginPath();
           const steps = 80;
           for (let i = 0; i <= steps; i++) {
-            const ang = (i / steps) * Math.PI * 2 + elapsedSec * (k === 0 ? 2.4 : -1.9);
-            const jitter =
-              Math.sin(ang * 9 + elapsedSec * 14 + k * 2) * 7 +
-              Math.cos(ang * 15 - elapsedSec * 11) * 4;
-            const rr = ringR + jitter;
+            const ang = (i / steps) * Math.PI * 2 + elapsedSec * (k === 0 ? 2.2 : -1.8);
+            const wave =
+              Math.sin(ang * 8 + elapsedSec * 10 + k * 2) * 6 +
+              Math.cos(ang * 16 - elapsedSec * 8) * 3.5;
+            const rr = ringR + wave;
             const px = cx + Math.cos(ang) * rr;
             const py = cy + Math.sin(ang) * rr;
             if (i === 0) ctx.moveTo(px, py);
@@ -310,58 +353,25 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
 
           ctx.globalAlpha = auraAlpha * 0.95;
           ctx.strokeStyle = 'rgba(253, 224, 71, 0.95)';
-          ctx.lineWidth = 2.6;
+          ctx.lineWidth = 2.4;
           ctx.stroke();
         }
-
-        // Ice-cyan electric counter-aura
-        ctx.beginPath();
-        for (let i = 0; i <= 72; i++) {
-          const ang = (i / 72) * Math.PI * 2 - elapsedSec * 3.1;
-          const jitter = Math.sin(ang * 12 + elapsedSec * 18) * 6;
-          const rr = ringR * 1.07 + jitter;
-          const px = cx + Math.cos(ang) * rr;
-          const py = cy + Math.sin(ang) * rr;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.globalAlpha = auraAlpha * 0.3;
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
-        ctx.lineWidth = 8;
-        ctx.stroke();
-
-        ctx.globalAlpha = auraAlpha * 0.92;
-        ctx.strokeStyle = 'rgba(165, 243, 252, 0.95)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
         ctx.restore();
       }
 
-      // Stage 3 (1.7s - 3.25s): Supernova Cyan & Gold Starlight Burst + Anamorphic Flare
+      // Stage 3 (1.7s - 3.25s): Golden Noor Starlight Burst
       if (elapsedSec >= 1.7 && elapsedSec <= 3.25) {
         const burstElapsed = elapsedSec - 1.7;
         const burstFade = Math.max(0, 1 - burstElapsed / 1.45);
         const flashIntensity = Math.sin(Math.min(1, burstElapsed / 0.55) * Math.PI * 0.5) * burstFade;
 
         const coreGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, emblemHalf * 3.4);
-        coreGlow.addColorStop(0, `rgba(224, 242, 254, ${flashIntensity * 0.92})`);
-        coreGlow.addColorStop(0.35, `rgba(56, 189, 248, ${flashIntensity * 0.68})`);
-        coreGlow.addColorStop(0.68, `rgba(251, 191, 36, ${flashIntensity * 0.34})`);
+        coreGlow.addColorStop(0, `rgba(255, 251, 235, ${flashIntensity * 0.92})`);
+        coreGlow.addColorStop(0.35, `rgba(251, 191, 36, ${flashIntensity * 0.68})`);
+        coreGlow.addColorStop(0.68, `rgba(16, 185, 129, ${flashIntensity * 0.38})`);
         coreGlow.addColorStop(1, 'transparent');
         ctx.fillStyle = coreGlow;
         ctx.fillRect(0, 0, w, h);
-
-        // Horizontal anamorphic lens flare streak centered on emblem
-        const flareW = w * (0.68 + burstElapsed * 0.3);
-        const anamorphic = ctx.createLinearGradient(cx - flareW / 2, cy, cx + flareW / 2, cy);
-        anamorphic.addColorStop(0, 'transparent');
-        anamorphic.addColorStop(0.35, `rgba(56, 189, 248, ${flashIntensity * 0.45})`);
-        anamorphic.addColorStop(0.5, `rgba(255, 255, 255, ${flashIntensity * 0.92})`);
-        anamorphic.addColorStop(0.65, `rgba(56, 189, 248, ${flashIntensity * 0.45})`);
-        anamorphic.addColorStop(1, 'transparent');
-        ctx.fillStyle = anamorphic;
-        ctx.fillRect(cx - flareW / 2, cy - 3.5, flareW, 7);
 
         ctx.save();
         for (const ray of burstRays) {
@@ -374,15 +384,15 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
           const x2 = cx + Math.cos(ray.angle) * dist;
           const y2 = cy + Math.sin(ray.angle) * dist;
 
-          ctx.globalAlpha = burstFade * 0.9;
+          ctx.globalAlpha = burstFade * 0.88;
           ctx.lineWidth = ray.width;
           ctx.lineCap = 'round';
           ctx.strokeStyle =
             ray.hue === 'gold'
               ? 'rgba(253, 224, 71, 0.95)'
               : ray.hue === 'white'
-                ? 'rgba(255, 255, 255, 0.95)'
-                : 'rgba(103, 232, 249, 0.92)';
+                ? 'rgba(255, 251, 235, 0.95)'
+                : 'rgba(110, 231, 183, 0.9)';
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
@@ -391,7 +401,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
         ctx.restore();
       }
 
-      // Stage 4 (2.45s+): Twin Intersecting 3D Golden & Ice-Blue Orbital Rings locked around Emblem
+      // Stage 4 (2.45s+): Twin Golden & Emerald Orbital Rings locked around Emblem
       if (elapsedSec >= 2.45) {
         const orbitProgress = Math.min(1, (elapsedSec - 2.45) / 0.55);
         const rx = emblemHalf * (1.42 + 0.08 * orbitProgress);
@@ -415,9 +425,9 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
           rx * 0.96,
           ry * 1.04,
           0.42 - spinOffset * 0.26,
-          'rgba(56, 189, 248, 0.85)',
-          'rgba(103, 232, 249, 0.95)',
-          'rgba(224, 242, 254, 0.98)',
+          'rgba(16, 185, 129, 0.85)',
+          'rgba(52, 211, 153, 0.95)',
+          'rgba(209, 250, 229, 0.98)',
           orbitProgress
         );
 
@@ -461,12 +471,12 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
     <div
       id="hafiz-intro-splash"
       role="presentation"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden select-none bg-[#02050d] transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden select-none bg-[#011412] transition-all duration-500 ease-out ${
         exiting ? 'opacity-0 scale-[1.04] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
       {hasCustomVideo ? (
-        <div className="relative w-full h-full flex items-center justify-center bg-[#02050d]">
+        <div className="relative w-full h-full flex items-center justify-center bg-[#011412]">
           <video
             ref={videoRef}
             src={introVideoUrl}
@@ -487,7 +497,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
                 if (videoRef.current) videoRef.current.muted = next;
               }}
               aria-label={videoMuted ? 'Aktifkan Suara Video Intro' : 'Bisukan Suara Video Intro'}
-              className="pointer-events-auto px-3.5 py-2 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-sky-400/30 text-xs font-semibold text-sky-100 shadow-lg backdrop-blur-md transition"
+              className="pointer-events-auto px-3.5 py-2 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-400/35 text-xs font-semibold text-amber-100 shadow-lg backdrop-blur-md transition"
             >
               {videoMuted ? '🔇 Nyalakan Suara' : '🔊 Suara Aktif'}
             </button>
@@ -496,7 +506,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
               type="button"
               id="btn-skip-intro"
               onClick={handleSkip}
-              className="pointer-events-auto px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-xs font-semibold text-sky-100 shadow-lg backdrop-blur-md transition whitespace-nowrap"
+              className="pointer-events-auto px-4 py-2 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-400/35 text-xs font-semibold text-amber-100 shadow-lg backdrop-blur-md transition whitespace-nowrap"
             >
               Lewati →
             </button>
@@ -504,14 +514,12 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
         </div>
       ) : (
         <>
-          {/* 60fps Cosmic Supernova & Orbital Ring Canvas */}
           <canvas
             ref={canvasRef}
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 w-full h-full"
           />
 
-          {/* Centerpiece Animated Emblem matching the 4-stage Cosmic Video */}
           <div className="relative z-10 flex flex-col items-center justify-center px-6">
             <div
               ref={emblemRef}
@@ -525,31 +533,29 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
                       : 'w-36 h-36 sm:w-48 sm:h-48 scale-100'
               }`}
             >
-              {/* Glowing Backlight Aura */}
               <div
                 aria-hidden="true"
                 className={`absolute inset-0 rounded-full blur-2xl transition-all duration-700 ${
                   phase === 'burst'
-                    ? 'bg-cyan-400/55 scale-125'
+                    ? 'bg-amber-400/50 scale-125'
                     : phase === 'aura'
-                      ? 'bg-amber-400/38 scale-110'
+                      ? 'bg-emerald-400/38 scale-110'
                       : phase === 'orbit'
-                        ? 'bg-sky-400/32 scale-105'
-                        : 'bg-sky-400/20 scale-100'
+                        ? 'bg-amber-400/30 scale-105'
+                        : 'bg-emerald-400/20 scale-100'
                 }`}
               />
 
-              {/* Outer Circular Emblem Ring (bright in 00:00-00:02, dissolves into translucent halo in 00:03) */}
               <div
                 className={`relative w-full h-full rounded-full p-1.5 transition-all duration-700 overflow-hidden ${
                   phase === 'orbit'
-                    ? 'bg-gradient-to-br from-sky-400/25 via-transparent to-amber-300/25 border border-sky-300/35 shadow-[0_0_55px_rgba(56,189,248,0.45)]'
-                    : 'bg-gradient-to-br from-sky-300 via-sky-100 to-amber-200 shadow-[0_0_65px_rgba(56,189,248,0.5)]'
+                    ? 'bg-gradient-to-br from-emerald-400/30 via-transparent to-amber-300/30 border border-amber-300/45 shadow-[0_0_55px_rgba(251,191,36,0.42)]'
+                    : 'bg-gradient-to-br from-emerald-300 via-teal-100 to-amber-200 shadow-[0_0_65px_rgba(16,185,129,0.48)]'
                 }`}
               >
                 <div
                   className={`w-full h-full rounded-full overflow-hidden transition-colors duration-700 ${
-                    phase === 'orbit' ? 'bg-[#021d1c]/80 backdrop-blur-sm p-1.5' : 'bg-[#021d1c] p-0.5'
+                    phase === 'orbit' ? 'bg-[#021d1c]/85 backdrop-blur-sm p-1.5' : 'bg-[#021d1c] p-0.5'
                   }`}
                 >
                   <img
@@ -563,7 +569,6 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
               </div>
             </div>
 
-            {/* Brand Title & Subtitle Reveal — spaced cleanly below orbital rings */}
             <div
               className={`mt-10 sm:mt-12 text-center space-y-2 transition-all duration-700 ${
                 phase === 'orbit' || phase === 'burst'
@@ -571,16 +576,19 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
                   : 'opacity-90 translate-y-1'
               }`}
             >
-              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-wide text-gold-gradient drop-shadow-[0_4px_24px_rgba(56,189,248,0.45)]">
+              <p className="text-xs sm:text-sm font-semibold text-amber-300/90 tracking-widest">
+                ۞ بسم الله الرحمن الرحيم ۞
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-wide text-gold-gradient drop-shadow-[0_4px_24px_rgba(251,191,36,0.35)]">
                 {brandName}
               </h1>
-              <p className="font-hud text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-sky-200/90">
-                Bimbingan Belajar &amp; Arena Kuis Digital
+              <p className="font-hud text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-emerald-200/90">
+                Bimbingan Belajar &amp; Arena Kuis Islami
               </p>
               <div className="pt-2 flex flex-col items-center gap-1.5">
-                <div className="w-52 sm:w-64 h-1 rounded-full bg-slate-800/90 overflow-hidden">
+                <div className="w-52 sm:w-64 h-1 rounded-full bg-emerald-950/90 border border-emerald-500/25 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-400 rounded-full transition-all duration-700 ease-out"
+                    className="h-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400 rounded-full transition-all duration-700 ease-out"
                     style={{
                       width:
                         phase === 'zoom'
@@ -593,8 +601,8 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
                     }}
                   />
                 </div>
-                <span className="text-[11px] text-sky-200/75 tracking-wide">
-                  Memasuki Dashboard Akademik...
+                <span className="text-[11px] text-emerald-200/80 tracking-wide">
+                  Memasuki Akademi Ilmu Islami...
                 </span>
               </div>
             </div>
@@ -604,7 +612,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
             type="button"
             id="btn-skip-intro"
             onClick={handleSkip}
-            className="relative z-20 sm:absolute sm:bottom-8 sm:right-8 mt-6 sm:mt-0 px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/30 text-xs font-semibold text-sky-100 shadow-lg transition whitespace-nowrap"
+            className="relative z-20 sm:absolute sm:bottom-8 sm:right-8 mt-6 sm:mt-0 px-4 py-2 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-400/35 text-xs font-semibold text-amber-100 shadow-lg transition whitespace-nowrap"
           >
             Lewati →
           </button>

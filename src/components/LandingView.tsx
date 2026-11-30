@@ -126,7 +126,24 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onDeleteUploadedRoom,
   onUploadFounderPhoto,
 }) => {
-  const t = UI_TRANSLATIONS[language];
+  const t = UI_TRANSLATIONS[language] || UI_TRANSLATIONS.id;
+  const useLocalizedDefaultHero = language !== 'id';
+  const heroTaglineText =
+    useLocalizedDefaultHero &&
+    (!siteSettings.heroTagline || siteSettings.heroTagline.includes('Lobi Kuis Interaktif'))
+      ? t.heroTagline
+      : siteSettings.heroTagline;
+  const heroTitleText =
+    useLocalizedDefaultHero &&
+    (!siteSettings.heroTitle || siteSettings.heroTitle.includes('Belajar Seru'))
+      ? t.heroTitle
+      : siteSettings.heroTitle;
+  const heroDescText =
+    useLocalizedDefaultHero &&
+    (!siteSettings.heroDescription ||
+      siteSettings.heroDescription.includes('Dandani avatar kamu'))
+      ? t.heroDescription
+      : siteSettings.heroDescription;
 
   return (
     <section id="view-landing" className="space-y-12 sm:space-y-14">
@@ -141,58 +158,62 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left Hero Intro, Shortcuts & App Distribution */}
-        <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
+        <div
+          className="lg:col-span-6 flex flex-col justify-between space-y-6 anim-card-enter"
+          style={{ '--stagger': 0 } as React.CSSProperties}
+        >
           <div className="space-y-4">
-            <p className="text-xs font-semibold text-sky-300 tracking-wide uppercase">
-              <span>{siteSettings.heroTagline}</span>
-              <span className="mx-2 text-sky-500/60">·</span>
+            <p className="text-xs font-semibold text-emerald-300 tracking-wide uppercase flex flex-wrap items-center gap-1.5">
+              <span className="text-amber-300" aria-hidden="true">۞</span>
+              <span>{heroTaglineText}</span>
+              <span className="mx-1 text-emerald-500/60">·</span>
               <span className="font-hud text-[11px] text-amber-300 normal-case">
                 hafizeducation.my.id
               </span>
             </p>
 
             <h1 className="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.06] text-balance">
-              <span className="text-gold-gradient">{siteSettings.heroTitle}</span>
+              <span className="text-gold-gradient anim-shimmer-gold">{heroTitleText}</span>
             </h1>
 
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
-              {siteSettings.heroDescription}
+              {heroDescText}
             </p>
           </div>
 
           {/* Architectural 3-Step Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-sky-400/15 py-4">
-            <div className="space-y-1">
-              <p className="font-hud text-[11px] font-semibold text-sky-400 tabular-nums">01.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-amber-400/20 py-4">
+            <div className="space-y-1 anim-stagger-item" style={{ '--stagger': 1 } as React.CSSProperties}>
+              <p className="font-hud text-[11px] font-semibold text-emerald-300 tabular-nums">01.</p>
               <p className="font-display text-xs sm:text-sm font-bold text-white">
-                {language === 'en' ? 'Sign In & Profile' : 'Daftar & Profil'}
+                {t.heroStep1Title}
               </p>
               <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-                {language === 'en'
-                  ? 'Continue via Google or create a student account in seconds'
-                  : 'Masuk dengan Google atau buat akun peserta dalam hitungan detik'}
+                {t.heroStep1Desc}
               </p>
             </div>
-            <div className="space-y-1 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-sky-400/15 sm:pl-4">
+            <div
+              className="space-y-1 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-emerald-400/20 sm:pl-4 anim-stagger-item"
+              style={{ '--stagger': 2 } as React.CSSProperties}
+            >
               <p className="font-hud text-[11px] font-semibold text-teal-300 tabular-nums">02.</p>
               <p className="font-display text-xs sm:text-sm font-bold text-white">
-                {language === 'en' ? 'Enter Room Code' : 'Masuk Kode Room'}
+                {t.heroStep2Title}
               </p>
               <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-                {language === 'en'
-                  ? 'Join the Quiz Lobby together in real-time'
-                  : 'Bergabung ke Lobi Kuis real-time bersama peserta lain'}
+                {t.heroStep2Desc}
               </p>
             </div>
-            <div className="space-y-1 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-sky-400/15 sm:pl-4">
+            <div
+              className="space-y-1 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-emerald-400/20 sm:pl-4 anim-stagger-item"
+              style={{ '--stagger': 3 } as React.CSSProperties}
+            >
               <p className="font-hud text-[11px] font-semibold text-amber-300 tabular-nums">03.</p>
               <p className="font-display text-xs sm:text-sm font-bold text-white">
-                {language === 'en' ? 'Podium & Certificate' : 'Podium & Sertifikat'}
+                {t.heroStep3Title}
               </p>
               <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-                {language === 'en'
-                  ? 'Live leaderboard & official HD E-Certificate'
-                  : 'Peringkat langsung & E-Sertifikat resmi HD'}
+                {t.heroStep3Desc}
               </p>
             </div>
           </div>
@@ -203,35 +224,37 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 type="button"
                 id="btn-landing-campus-analysis"
                 onClick={() => onOpenCampusAnalysis('utbk')}
-                className="glass-card cosmic-portal-card py-3.5 px-4 rounded-2xl text-left flex items-center justify-between gap-2.5 group"
+                className="glass-card cosmic-portal-card anim-card-enter py-3.5 px-4 rounded-2xl text-left flex items-center justify-between gap-2.5 group"
+                style={{ '--stagger': 2 } as React.CSSProperties}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0 text-emerald-300">
                     <Compass className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white truncate">Analisis Kampus UTBK</p>
-                    <p className="text-[10px] text-sky-200/80 font-medium">Simulasi 7 Subtes PTN</p>
+                    <p className="text-xs font-bold text-white truncate">{t.heroQuickUtbk}</p>
+                    <p className="text-[10px] text-emerald-200/80 font-medium">{t.heroQuickUtbkSub}</p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-sky-400 group-hover:text-amber-300 group-hover:translate-x-0.5 transition shrink-0" />
+                <ArrowRight className="w-4 h-4 text-emerald-400 group-hover:text-amber-300 group-hover:translate-x-0.5 transition shrink-0" />
               </button>
               <button
                 type="button"
                 id="btn-landing-kedinasan-analysis"
                 onClick={() => onOpenCampusAnalysis('kedinasan')}
-                className="glass-card cosmic-portal-card py-3.5 px-4 rounded-2xl text-left flex items-center justify-between gap-2.5 group"
+                className="glass-card cosmic-portal-card anim-card-enter py-3.5 px-4 rounded-2xl text-left flex items-center justify-between gap-2.5 group"
+                style={{ '--stagger': 3 } as React.CSSProperties}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center shrink-0 text-teal-300">
+                  <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0 text-amber-300">
                     <Landmark className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white truncate">Analisis Kedinasan SKD</p>
-                    <p className="text-[10px] text-teal-200/80 font-medium">TWK · TIU · TKP BKN</p>
+                    <p className="text-xs font-bold text-white truncate">{t.heroQuickKedinasan}</p>
+                    <p className="text-[10px] text-amber-200/80 font-medium">{t.heroQuickKedinasanSub}</p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-teal-400 group-hover:text-amber-300 group-hover:translate-x-0.5 transition shrink-0" />
+                <ArrowRight className="w-4 h-4 text-amber-400 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition shrink-0" />
               </button>
             </div>
           )}
@@ -247,7 +270,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
 
         {/* Right Column: Command Deck & Participant Auth */}
-        <div className="lg:col-span-6 space-y-6">
+        <div
+          className="lg:col-span-6 space-y-6 anim-card-enter"
+          style={{ '--stagger': 1 } as React.CSSProperties}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -258,20 +284,16 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-                  {language === 'en' ? 'Enter Quiz Room' : 'Masuk ke Room Kuis'}
+                  {t.enterRoomTitle}
                 </h2>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  {language === 'en'
-                    ? 'Complete your student identity to enter the Quiz Lobby'
-                    : 'Lengkapi identitas peserta untuk memasuki Lobi Kuis'}
-                </p>
+                <p className="text-xs text-slate-300 mt-0.5">{t.enterRoomSubtitle}</p>
               </div>
               <button
                 type="button"
                 onClick={onPreviewLobbyDemo}
                 className="text-xs font-semibold text-sky-300 hover:text-amber-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition"
               >
-                <span>{language === 'en' ? 'Quiz Lobby' : 'Lobi Kuis'}</span>
+                <span>{t.quizLobbyLabel}</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -337,13 +359,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div className="text-xs">
-                      <p className="font-bold text-white">Akun Peserta &amp; Simpan Progres</p>
+                      <p className="font-bold text-white">{t.accountTitle}</p>
                       <p data-testid="google-autoconnect-status" className="text-[11px] text-slate-300 mt-0.5">
-                        {googleAutoConnectStatus === 'connecting'
+                        {language === 'id' && googleAutoConnectStatus === 'connecting'
                           ? 'Menghubungkan akun Google secara otomatis...'
-                          : googleAutoConnectStatus === 'prompted'
+                          : language === 'id' && googleAutoConnectStatus === 'prompted'
                             ? 'Pilih akun Google pada jendela otomatis di sudut layar atau klik tombol di samping.'
-                            : 'Terhubung otomatis saat masuk, atau hubungkan manual dengan Google maupun Nama & Sandi.'}
+                            : t.accountDesc}
                       </p>
                     </div>
                     {onParticipantLogin && (
@@ -354,14 +376,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         className="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-slate-900 font-bold text-xs whitespace-nowrap transition inline-flex items-center justify-center gap-2 shadow-sm shrink-0"
                       >
                         <GoogleGIcon className="w-3.5 h-3.5" />
-                        <span>Masuk / Daftar Google</span>
+                        <span>{t.googleSignInLabel}</span>
                       </button>
                     )}
                   </div>
 
                   {onOpenParticipantAuth && (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-sky-400/15">
-                      <span className="text-[11px] text-slate-300">Tanpa akun Google?</span>
+                      <span className="text-[11px] text-slate-300">{t.noGoogleLabel}</span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -369,7 +391,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                           onClick={() => onOpenParticipantAuth('register')}
                           className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-100 font-semibold text-xs whitespace-nowrap transition"
                         >
-                          Buat Akun
+                          {t.createAccountLabel}
                         </button>
                         <button
                           type="button"
@@ -377,7 +399,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                           onClick={() => onOpenParticipantAuth('login')}
                           className="px-3 py-1.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/30 text-teal-100 font-semibold text-xs whitespace-nowrap transition"
                         >
-                          Masuk Sandi
+                          {t.passwordLoginLabel}
                         </button>
                       </div>
                     </div>
@@ -392,7 +414,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   htmlFor="input-player-name"
                   className="block text-xs font-semibold text-sky-200 mb-2"
                 >
-                  Nama Lengkap Peserta
+                  {t.playerNameLabel}
                 </label>
                 <input
                   type="text"
@@ -400,7 +422,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   maxLength={28}
                   value={playerName}
                   onChange={(e) => onPlayerNameChange(e.target.value)}
-                  placeholder="Contoh: Aisyah Putri / Hafiz"
+                  placeholder={t.playerNamePlaceholder}
                   className="w-full px-4 py-3.5 rounded-2xl bg-[#071124]/90 border border-sky-400/20 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/25 outline-none text-white text-sm font-medium placeholder:text-slate-400 transition"
                 />
               </div>
@@ -409,15 +431,16 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   htmlFor="input-room-code"
                   className="block text-xs font-semibold text-sky-200 mb-2"
                 >
-                  Kode Room Kuis
+                  {t.roomCodeLabel}
                 </label>
                 <input
                   type="text"
                   id="input-room-code"
+                  dir="ltr"
                   maxLength={8}
                   value={roomCodeInput}
                   onChange={(e) => onRoomCodeChange(e.target.value.toUpperCase())}
-                  placeholder="Masukkan kode dari Admin"
+                  placeholder={t.roomCodePlaceholder}
                   className="w-full px-4 py-3.5 rounded-2xl bg-[#071124]/90 border border-sky-400/20 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 outline-none text-amber-200 text-sm font-hud font-bold uppercase tracking-widest placeholder:font-sans placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-normal transition"
                 />
               </div>
@@ -428,7 +451,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 type="submit"
                 className="btn-gold flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 whitespace-nowrap"
               >
-                <span>{language === 'en' ? 'Join Quiz Lobby' : 'Gabung Lobi Kuis'}</span>
+                <span>{t.joinLobbyCta}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
@@ -437,7 +460,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 className="py-3.5 px-4 rounded-2xl bg-sky-500/12 hover:bg-sky-500/22 border border-sky-400/25 text-sky-100 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap"
               >
                 <HelpCircle className="w-4 h-4 text-sky-300" aria-hidden="true" />
-                <span>{language === 'en' ? 'How to Play' : 'Cara Main'}</span>
+                <span>{t.howToPlayLabel}</span>
               </button>
               {onOpenWebSettings && (
                 <button
@@ -578,17 +601,18 @@ export const LandingView: React.FC<LandingViewProps> = ({
             data-testid="participant-gallery-grid"
             className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5"
           >
-            {publicDirectory.slice(0, 24).map((person) => {
+            {publicDirectory.slice(0, 24).map((person, idx) => {
               const isMe =
                 userEmail &&
                 person.displayName.trim().toLowerCase() === playerName.trim().toLowerCase();
               return (
                 <div
                   key={person.uid}
-                  className={`p-3.5 rounded-2xl border flex flex-col items-center text-center gap-2.5 transition ${
+                  style={{ '--stagger': idx % 12 } as React.CSSProperties}
+                  className={`anim-card-enter p-3.5 rounded-2xl border flex flex-col items-center text-center gap-2.5 transition hover:-translate-y-1 ${
                     isMe
-                      ? 'bg-sky-500/15 border-sky-400/45 shadow-[0_8px_24px_rgba(14,165,233,0.18)]'
-                      : 'bg-[#09162e]/80 border-sky-400/15 hover:border-amber-400/40'
+                      ? 'bg-emerald-500/15 border-amber-400/55 shadow-[0_8px_24px_rgba(251,191,36,0.18)]'
+                      : 'bg-[#042421]/85 border-emerald-400/20 hover:border-amber-400/45'
                   }`}
                 >
                   {person.photoUrl ? (

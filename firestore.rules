@@ -304,7 +304,7 @@ service cloud.firestore {
       return data.keys().hasAll(['brandName', 'heroTagline', 'heroTitle', 'heroDescription', 'announcement', 'updatedAt'])
         && data.keys().hasOnly([
           'brandName', 'heroTagline', 'heroTitle', 'heroDescription',
-          'announcement', 'founderPhoto', 'playStoreUrl', 'appStoreUrl',
+          'announcement', 'founderPhoto', 'introVideoUrl', 'playStoreUrl', 'appStoreUrl',
           'microsoftStoreUrl', 'androidPackageId', 'iosBundleId', 'appleTeamId',
           'microsoftStoreId', 'microsoftAppGuid', 'updatedAt'
         ])
@@ -314,6 +314,7 @@ service cloud.firestore {
         && data.heroDescription is string && data.heroDescription.size() <= 400
         && data.announcement is string && data.announcement.size() <= 300
         && (!('founderPhoto' in data) || (data.founderPhoto is string && data.founderPhoto.size() <= 400000))
+        && (!('introVideoUrl' in data) || (data.introVideoUrl is string && data.introVideoUrl.size() <= 500))
         && (!('playStoreUrl' in data) || (data.playStoreUrl is string && data.playStoreUrl.size() <= 400))
         && (!('appStoreUrl' in data) || (data.appStoreUrl is string && data.appStoreUrl.size() <= 400))
         && (!('microsoftStoreUrl' in data) || (data.microsoftStoreUrl is string && data.microsoftStoreUrl.size() <= 400))

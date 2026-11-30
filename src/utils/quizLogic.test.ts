@@ -6,6 +6,7 @@ import {
   canAdminStartQuiz,
   compute5050HiddenIndices,
   estimateQuestionCount,
+  extractDocxXmlTextWithEquations,
   extractPrintableTextFromBinary,
   generateRoomCode,
   generateSystemPassword,
@@ -291,6 +292,92 @@ test('normalizeRoomForLobbyEntry and sanitizeRoomCodeForFirestore prepare Lobby 
 
   assert.match(sanitizeRoomCodeForFirestore('modul bio 1'), /^[A-Z0-9_-]{4,12}$/);
 });
+
+test('parseQuizText preserves abbreviations inside stems and multi-step Pembahasan lists without splitting fake questions', () => {
+  const sample = `
+1. Presiden ketiga RI yang dikenal sebagai bapak teknologi adalah...
+B.J. Habibie pernah merancang pesawat di Jerman.
+A. Soekarno
+B. Soeharto
+C. B.J. Habibie
+D. Abdurrahman Wahid
+Jawaban: C
+Pembahasan: Langkah identifikasi:
+1. Presiden ke-1 adalah Soekarno.
+2. Presiden ke-2 adalah Soeharto.
+3. Presiden ke-3 adalah B.J. Habibie.
+
+2. Provinsi yang berstatus daerah istimewa di Jawa adalah...
+A. Jawa Tengah
+B. D.I. Yogyakarta
+C. Jawa Barat
+D. Banten
+E. Jawa Timur
+Jawaban: B
+  `;
+  const qs = parseQuizText(sample);
+  assert.equal(qs.length, 2);
+  assert.match(qs[0].question, /B\.J\. Habibie pernah merancang/);
+  assert.equal(qs[0].choices[2], 'B.J. Habibie');
+  assert.equal(qs[0].choices[4], '');
+  assert.match(qs[0].explanation, /1\. Presiden ke-1/);
+  assert.match(qs[0].explanation, /3\. Presiden ke-3/);
+  assert.equal(qs[1].choices[1], 'D.I. Yogyakarta');
+  assert.equal(qs[1].correctIndex, 1);
+});
+
+test('parseQuizText attaches preceding unnumbered wacana/passage to the next question', () => {
+  const sample = `
+Bacalah teks berikut untuk menjawab soal nomor 1!
+Fotosintesis terjadi pada kloroplas dengan bantuan cahaya matahari.
+
+1. Organel tempat berlangsungnya proses pada wacana tersebut adalah...
+A. Mitokondria
+B. Kloroplas
+C. Ribosom
+D. Lisosom
+E. Vakuola
+Jawaban: B
+  `;
+  const qs = parseQuizText(sample);
+  assert.equal(qs.length, 1);
+  assert.match(qs[0].question, /Bacalah teks berikut/);
+  assert.match(qs[0].question, /Organel tempat berlangsungnya/);
+  assert.equal(qs[0].correctIndex, 1);
+});
+
+test('extractDocxXmlTextWithEquations converts OMML math equations and bold choice keys accurately', () => {
+  const fakeDocxXml = `
+    <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+      <w:body>
+        <w:p>
+          <w:r><w:t>1. Jika nilai </w:t></w:r>
+          <m:oMath>
+            <m:f>
+              <m:num><m:r><m:t>x</m:t></m:r><m:sSup><m:e><m:r><m:t>y</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:num>
+              <m:den><m:r><m:t>4</m:t></m:r></m:den>
+            </m:f>
+            <m:r><w:t> = </w:t></m:r>
+            <m:rad><m:e><m:r><m:t>9</m:t></m:r></m:e></m:rad>
+          </m:oMath>
+          <w:r><w:t>, tentukan hasil yang tepat!</w:t></w:r>
+        </w:p>
+        <w:p><w:r><w:t>A. 1</w:t></w:r></w:p>
+        <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>B. 2</w:t></w:r></w:p>
+        <w:p><w:r><w:t>C. 3</w:t></w:r></w:p>
+        <w:p><w:r><w:t>D. 4</w:t></w:r></w:p>
+      </w:body>
+    </w:document>
+  `;
+  const extracted = extractDocxXmlTextWithEquations(fakeDocxXml);
+  assert.match(extracted, /xy²\/4/);
+  assert.match(extracted, /√\(9\)/);
+  const qs = parseQuizText(extracted);
+  assert.equal(qs.length, 1);
+  assert.equal(qs[0].correctIndex, 1);
+  assert.equal(qs[0].choices[1], '2');
+});
+
 
 
 

@@ -115,12 +115,15 @@ export const QuizView: React.FC<QuizViewProps> = ({
     };
 
     const handleWindowBlur = () => {
-      if (!document.hidden) {
-        triggerViolation(
-          'Fokus Layar Berpindah (Split-Screen / Jendela Lain)',
-          'Sistem mendeteksi fokus berpindah keluar dari jendela kuis. Tetap berada di layar evaluasi hingga selesai.'
-        );
+      if (document.hidden) return;
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (activeEl?.closest('#spotify-music-sidebar')) {
+        return;
       }
+      triggerViolation(
+        'Fokus Layar Berpindah (Split-Screen / Jendela Lain)',
+        'Sistem mendeteksi fokus berpindah keluar dari jendela kuis. Tetap berada di layar evaluasi hingga selesai.'
+      );
     };
 
     const handleContextMenu = (e: MouseEvent) => {
@@ -230,10 +233,14 @@ export const QuizView: React.FC<QuizViewProps> = ({
       const letterIdx = LETTERS.indexOf(upper as (typeof LETTERS)[number]);
       const numberIdx = ['1', '2', '3', '4', '5'].indexOf(e.key);
       const pickedIdx = letterIdx >= 0 ? letterIdx : numberIdx;
-
-      if (
+      const pickedChoiceText = pickedIdx >= 0 ? question.choices[pickedIdx] || '' : '';
+      const isChoiceAvailable =
         pickedIdx >= 0 &&
         pickedIdx < question.choices.length &&
+        (pickedIdx < 2 || pickedChoiceText.trim().length > 0);
+
+      if (
+        isChoiceAvailable &&
         !answered &&
         !hiddenChoiceIndices.includes(pickedIdx)
       ) {
@@ -258,7 +265,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
     zoomOpen,
     answered,
     hiddenChoiceIndices,
-    question.choices.length,
+    question.choices,
     questionIndex,
     isLast,
     unansweredCount,
@@ -307,7 +314,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
           aria-label="Peringatan Pelanggaran"
           className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="glass-card w-full max-w-md rounded-2xl p-6 border border-rose-500/60 shadow-2xl space-y-4 text-center">
+          <div className="glass-card anim-pop-in w-full max-w-md rounded-2xl p-6 border border-rose-500/60 shadow-2xl space-y-4 text-center">
             <div className="w-12 h-12 mx-auto rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400">
               <ShieldAlert className="w-6 h-6" />
             </div>
@@ -708,14 +715,17 @@ export const QuizView: React.FC<QuizViewProps> = ({
       </div>
 
       {/* Main Question Workspace Card */}
-      <div className="glass-card p-5 sm:p-8 rounded-2xl space-y-6">
+      <div
+        key={questionIndex}
+        className="glass-card anim-question-enter p-5 sm:p-8 rounded-2xl space-y-6"
+      >
         {question.image && (
           <div className="space-y-1.5">
             <button
               type="button"
               onClick={() => setZoomOpen(true)}
               title="Klik untuk memperbesar gambar soal"
-              className="group relative w-full rounded-xl overflow-hidden border border-slate-700/80 hover:border-indigo-400/70 bg-slate-950/80 max-h-80 flex items-center justify-center cursor-zoom-in transition"
+              className="group relative w-full rounded-xl overflow-hidden border border-emerald-400/25 hover:border-amber-400/60 bg-slate-950/80 max-h-80 flex items-center justify-center cursor-zoom-in transition"
             >
               <img
                 src={question.image}
@@ -724,7 +734,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 draggable={false}
                 className="max-h-80 w-auto object-contain"
               />
-              <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-[11px] font-medium text-slate-200 inline-flex items-center gap-1 opacity-90 group-hover:opacity-100">
+              <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-emerald-400/30 text-[11px] font-medium text-emerald-100 inline-flex items-center gap-1 opacity-90 group-hover:opacity-100">
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span>Perbesar</span>
               </span>
@@ -745,23 +755,23 @@ export const QuizView: React.FC<QuizViewProps> = ({
               alt="Gambar Soal Diperbesar"
               referrerPolicy="no-referrer"
               draggable={false}
-              className="max-w-full max-h-[90vh] rounded-xl border border-slate-700 shadow-2xl object-contain"
+              className="anim-pop-in max-w-full max-h-[90vh] rounded-xl border border-emerald-400/35 shadow-2xl object-contain"
             />
           </div>
         )}
 
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
               Pertanyaan No. {questionIndex + 1}
             </span>
             <span className="hidden sm:inline text-[11px] text-slate-400">
-              Pintasan: A–E / 1–5 untuk memilih · Panah kiri/kanan untuk navigasi
+              Pintasan: {question.choices[4]?.trim() ? 'A–E / 1–5' : 'A–D / 1–4'} untuk memilih · Panah kiri/kanan untuk navigasi
             </span>
           </div>
           <h2
             id="quiz-question-text"
-            className="font-display text-lg sm:text-2xl font-bold text-white leading-snug"
+            className="font-display text-lg sm:text-2xl font-bold text-white leading-snug whitespace-pre-line"
           >
             {question.question}
           </h2>
@@ -769,71 +779,78 @@ export const QuizView: React.FC<QuizViewProps> = ({
 
         {/* Clean Crisp Choice Cards */}
         <div id="quiz-choices-grid" className="grid grid-cols-1 gap-2.5">
-          {question.choices.map((choiceText, idx) => {
-            const isHidden = hiddenChoiceIndices.includes(idx);
-            const isSelected = selectedChoice === idx;
-            const isRightChoice = idx === question.correctIndex;
+          {question.choices
+            .map((choiceText, idx) => ({ choiceText, idx }))
+            .filter(({ choiceText, idx }) => idx < 2 || choiceText.trim().length > 0)
+            .map(({ choiceText, idx }) => {
+              const isHidden = hiddenChoiceIndices.includes(idx);
+              const isSelected = selectedChoice === idx;
+              const isRightChoice = idx === question.correctIndex;
 
-            let stateClass = 'quiz-choice-btn';
-            let keyClass = 'quiz-choice-key';
-            if (answered) {
-              if (isRightChoice) {
+              let stateClass = 'quiz-choice-btn';
+              let keyClass = 'quiz-choice-key';
+              let motionClass = answered ? '' : 'anim-stagger-item';
+              if (answered) {
+                if (isRightChoice) {
+                  stateClass =
+                    'bg-emerald-500/15 border-emerald-400/80 text-white ring-1 ring-emerald-400/40';
+                  keyClass = 'bg-emerald-500 border-emerald-400 text-slate-950';
+                  motionClass = 'anim-choice-correct';
+                } else if (isSelected && !isRightChoice) {
+                  stateClass = 'bg-rose-500/15 border-rose-400/80 text-white ring-1 ring-rose-400/40';
+                  keyClass = 'bg-rose-500 border-rose-400 text-white';
+                  motionClass = 'anim-choice-wrong';
+                } else {
+                  stateClass = 'bg-slate-900/45 border-slate-800/80 text-slate-400 opacity-55';
+                  keyClass = 'bg-slate-900 border-slate-800 text-slate-500';
+                }
+              } else if (isHidden) {
                 stateClass =
-                  'bg-emerald-500/15 border-emerald-400/80 text-white ring-1 ring-emerald-400/40';
-                keyClass = 'bg-emerald-500 border-emerald-400 text-slate-950';
-              } else if (isSelected && !isRightChoice) {
-                stateClass = 'bg-rose-500/15 border-rose-400/80 text-white ring-1 ring-rose-400/40';
-                keyClass = 'bg-rose-500 border-rose-400 text-white';
-              } else {
-                stateClass = 'bg-slate-900/45 border-slate-800/80 text-slate-400 opacity-55';
-                keyClass = 'bg-slate-900 border-slate-800 text-slate-500';
+                  'bg-slate-900/30 border-slate-800/50 text-slate-500 opacity-35 line-through cursor-not-allowed';
+                keyClass = 'bg-slate-900 border-slate-800 text-slate-600';
               }
-            } else if (isHidden) {
-              stateClass =
-                'bg-slate-900/30 border-slate-800/50 text-slate-500 opacity-35 line-through cursor-not-allowed';
-              keyClass = 'bg-slate-900 border-slate-800 text-slate-600';
-            }
 
-            return (
-              <button
-                key={idx}
-                type="button"
-                disabled={answered || isHidden}
-                onClick={() => onSelectChoice(idx)}
-                className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${stateClass}`}
-              >
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <span
-                    className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${keyClass}`}
-                  >
-                    {LETTERS[idx]}
-                  </span>
-                  <span className="text-sm sm:text-base font-medium leading-snug pt-1">
-                    {choiceText}
-                  </span>
-                </div>
-                {answered && isRightChoice && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300 shrink-0 whitespace-nowrap">
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Benar</span>
-                  </span>
-                )}
-                {answered && isSelected && !isRightChoice && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-300 shrink-0 whitespace-nowrap">
-                    <XCircle className="w-4 h-4" />
-                    <span>Salah</span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={answered || isHidden}
+                  onClick={() => onSelectChoice(idx)}
+                  style={{ '--stagger': idx } as React.CSSProperties}
+                  className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${stateClass} ${motionClass}`}
+                >
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span
+                      className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${keyClass}`}
+                    >
+                      {LETTERS[idx]}
+                    </span>
+                    <span className="text-sm sm:text-base font-medium leading-snug pt-1 whitespace-pre-line">
+                      {choiceText}
+                    </span>
+                  </div>
+                  {answered && isRightChoice && (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300 shrink-0 whitespace-nowrap">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Benar</span>
+                    </span>
+                  )}
+                  {answered && isSelected && !isRightChoice && (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-300 shrink-0 whitespace-nowrap">
+                      <XCircle className="w-4 h-4" />
+                      <span>Salah</span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
         </div>
 
         {/* Feedback & Explanation */}
         {answered && (
           <div
             id="quiz-feedback-box"
-            className={`p-4 sm:p-5 rounded-xl border ${
+            className={`anim-feedback-pop p-4 sm:p-5 rounded-xl border ${
               isCorrect
                 ? 'bg-emerald-500/10 border-emerald-500/35'
                 : 'bg-rose-500/10 border-rose-500/35'
@@ -857,21 +874,23 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 </div>
 
                 {!isCorrect && (
-                  <p className="text-xs sm:text-sm font-semibold text-emerald-300">
+                  <p className="text-xs sm:text-sm font-semibold text-emerald-300 whitespace-pre-line">
                     Kunci jawaban: {LETTERS[question.correctIndex]}.{' '}
                     {question.choices[question.correctIndex]}
                   </p>
                 )}
 
-                <div className="p-3.5 rounded-lg bg-[#071124]/85 border border-sky-400/20">
-                  <p className="text-[11px] font-bold text-sky-300 mb-1 inline-flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Pembahasan</span>
-                  </p>
-                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                    {question.explanation}
-                  </p>
-                </div>
+                {question.explanation && question.explanation.trim().length > 0 && (
+                  <div className="p-3.5 rounded-lg bg-[#031b19]/85 border border-emerald-400/25">
+                    <p className="text-[11px] font-bold text-amber-300 mb-1 inline-flex items-center gap-1.5">
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>Pembahasan</span>
+                    </p>
+                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                      {question.explanation}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <button

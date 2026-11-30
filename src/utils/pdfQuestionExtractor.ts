@@ -152,3 +152,167 @@ export async function extractImageFileRegionsToQuestions(
   }
   return out;
 }
+
+interface PositionedPdfText {
+  str: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function groupPdfItemsIntoLines(items: PositionedPdfText[]): string[] {
+  if (items.length === 0) return [];
+  const sorted = [...items].sort((a, b) => {
+    const tol = Math.max(4.5, Math.max(a.height, b.height) * 0.58);
+    if (Math.abs(b.y - a.y) > tol) return b.y - a.y;
+    return a.x - b.x;
+  });
+
+  const rows: PositionedPdfText[][] = [];
+  for (const item of sorted) {
+    const lastRow = rows[rows.length - 1];
+    const baseHeight = lastRow ? lastRow[0].height : item.height;
+    const tol = Math.max(4.5, Math.max(baseHeight, item.height) * 0.58);
+    if (!lastRow || Math.abs(lastRow[0].y - item.y) > tol) {
+      rows.push([item]);
+    } else {
+      lastRow.push(item);
+    }
+  }
+
+  return rows
+    .map((row) => {
+      row.sort((a, b) => a.x - b.x);
+      let line = '';
+      let prevEndX: number | null = null;
+      for (const item of row) {
+        const piece = item.str;
+        if (!piece) continue;
+        if (prevEndX === null) {
+          line += piece;
+        } else {
+          const gap = item.x - prevEndX;
+          if (gap > 20) {
+            line += '   ' + piece.trimStart();
+          } else if (gap > 2.2) {
+            line += ' ' + piece.trimStart();
+          } else {
+            line += piece;
+          }
+        }
+        prevEndX = item.x + Math.max(0, item.width);
+      }
+      return line.trim();
+    })
+    .filter(Boolean);
+}
+
+export interface PdfExtractedLayout {
+  text: string;
+  pageCount: number;
+  totalChars: number;
+  hasImages: boolean;
+  hasGarbledText: boolean;
+}
+
+/**
+ * Deterministically extracts layout-preserved text from selectable PDFs
+ * (supporting both single-column and two-column exam sheets) via pdfjs-dist.
+ */
+export async function extractPdfTextWithLayout(
+  pdfBuffer: ArrayBuffer
+): Promise<PdfExtractedLayout> {
+  try {
+    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfBuffer) });
+    const pdf = await loadingTask.promise;
+    const pageTexts: string[] = [];
+    let hasImages = false;
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1.0 });
+      const textContent = await page.getTextContent();
+
+      const items: PositionedPdfText[] = [];
+      for (const rawItem of textContent.items) {
+        if (rawItem && typeof rawItem === 'object' && 'str' in rawItem) {
+          const typed = rawItem as {
+            str: string;
+            transform?: number[];
+            width?: number;
+            height?: number;
+          };
+          if (!typed.str || !typed.str.trim()) continue;
+          const tr = Array.isArray(typed.transform) ? typed.transform : [1, 0, 0, 1, 0, 0];
+          const fontH = Math.abs(Number(typed.height || tr[3] || tr[0] || 10));
+          items.push({
+            str: typed.str,
+            x: Number(tr[4] ?? 0),
+            y: Number(tr[5] ?? 0),
+            width: Number(typed.width ?? 0),
+            height: fontH > 0 ? fontH : 10,
+          });
+        }
+      }
+
+      // Check whether page contains embedded raster images
+      if (!hasImages) {
+        try {
+          const ops = await page.getOperatorList();
+          const imageOpCodes = new Set<number>([
+            pdfjsLib.OPS.paintImageXObject,
+            pdfjsLib.OPS.paintInlineImageXObject,
+            pdfjsLib.OPS.paintImageMaskXObject,
+          ]);
+          if (ops.fnArray.some((fn) => imageOpCodes.has(fn))) {
+            hasImages = true;
+          }
+        } catch {
+          // ignore operator list errors
+        }
+      }
+
+      if (items.length === 0) continue;
+
+      const midX = viewport.width * 0.48;
+      const leftItems = items.filter((it) => it.x < midX);
+      const rightItems = items.filter((it) => it.x >= midX);
+      const leftLines = groupPdfItemsIntoLines(leftItems);
+      const rightLines = groupPdfItemsIntoLines(rightItems);
+
+      const qStarterRegex = /^(?:(?:Soal|Pertanyaan|No\.?)\s*)?\d{1,3}\s*[.)]/i;
+      const leftQCount = leftLines.filter((l) => qStarterRegex.test(l)).length;
+      const rightQCount = rightLines.filter((l) => qStarterRegex.test(l)).length;
+
+      // Two-column exam sheet when both halves independently contain numbered questions
+      const pageLines =
+        leftQCount >= 1 && rightQCount >= 1
+          ? [...leftLines, ...rightLines]
+          : groupPdfItemsIntoLines(items);
+
+      if (pageLines.length > 0) {
+        pageTexts.push(pageLines.join('\n'));
+      }
+    }
+
+    const fullText = pageTexts.join('\n\n').trim();
+    const hasGarbledText = /\(cid:\d+\)|\uFFFD/.test(fullText);
+    return {
+      text: fullText,
+      pageCount: pdf.numPages,
+      totalChars: fullText.length,
+      hasImages,
+      hasGarbledText,
+    };
+  } catch (err) {
+    console.warn('Deterministic PDF text extraction fallback:', err);
+    return {
+      text: '',
+      pageCount: 0,
+      totalChars: 0,
+      hasImages: false,
+      hasGarbledText: false,
+    };
+  }
+}

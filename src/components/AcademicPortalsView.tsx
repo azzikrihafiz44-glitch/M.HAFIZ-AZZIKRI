@@ -134,7 +134,7 @@ export const AcademicPortalsView: React.FC<AcademicPortalsViewProps> = ({
         level: 'Asesmen Resmi Kelas XII',
         durationMinutes: Math.max(15, r.questions.length * 2),
         description:
-          'Paket Asesmen Sumatif Akhir Semester (ASAS) Kelas XII resmi lengkap dengan rekap riwayat nilai dan E-Sertifikat Astronot HD.',
+          'Paket Asesmen Sumatif Akhir Semester (ASAS) Kelas XII resmi lengkap dengan rekap riwayat nilai dan E-Sertifikat Islami HD.',
         questionCount: r.questions.length,
         room: { ...r, status: r.status === 'started' ? ('started' as const) : ('waiting' as const) },
       }));
@@ -556,7 +556,7 @@ export const AcademicPortalsView: React.FC<AcademicPortalsViewProps> = ({
 
       {/* TAB: PORTAL KEDINASAN (TRY OUT SKD, MODUL & VIDEO) */}
       {activeTab === 'kedinasan' && (
-        <div id="portal-kedinasan-section" className="space-y-8">
+        <div id="portal-kedinasan-section" className="space-y-8 anim-view-enter">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -804,7 +804,7 @@ export const AcademicPortalsView: React.FC<AcademicPortalsViewProps> = ({
 
       {/* TAB 0: PORTAL ASAS XII & RIWAYAT KUIS */}
       {activeTab === 'asas-xii' && (
-        <div id="portal-asas-xii-section" className="space-y-8">
+        <div id="portal-asas-xii-section" className="space-y-8 anim-view-enter">
           {/* ASAS XII Exam Packages */}
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -813,7 +813,7 @@ export const AcademicPortalsView: React.FC<AcademicPortalsViewProps> = ({
                   Portal ASAS XII (Asesmen Sumatif Akhir Semester XII)
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Kerjakan paket ujian ASAS Kelas XII dan pantau seluruh riwayat kuis serta E-Sertifikat Astronot Anda di satu tempat
+                  Kerjakan paket ujian ASAS Kelas XII dan pantau seluruh riwayat kuis serta E-Sertifikat Islami Anda di satu tempat
                 </p>
               </div>
               <p className="text-xs text-sky-300 font-semibold tabular-nums">
@@ -947,7 +947,7 @@ export const AcademicPortalsView: React.FC<AcademicPortalsViewProps> = ({
                   Arsip Pribadi Peserta · {userEmail || 'Mode Admin Studio'}
                 </p>
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-white mt-1">
-                  Riwayat Kuis &amp; Sertifikat Astronot Saya
+                  Riwayat Kuis &amp; Sertifikat Islami Saya
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Seluruh riwayat kuis ASAS XII, Try Out, dan Room yang pernah Anda kerjakan tersimpan otomatis di sini
@@ -994,7 +994,7 @@ export const AcademicPortalsView: React.FC<AcademicPortalsViewProps> = ({
                   Belum Ada Riwayat Kuis Tercatat
                 </p>
                 <p className="text-xs text-slate-400 max-w-md mx-auto">
-                  Setelah Anda menyelesaikan kuis atau ujian ASAS XII, nilai akhir, peringkat, dan E-Sertifikat Astronot HD akan langsung muncul di daftar ini.
+                  Setelah Anda menyelesaikan kuis atau ujian ASAS XII, nilai akhir, peringkat, dan E-Sertifikat Islami HD akan langsung muncul di daftar ini.
                 </p>
               </div>
             ) : (

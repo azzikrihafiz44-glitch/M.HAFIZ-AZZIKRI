@@ -67,14 +67,21 @@ test('sanitizeUserWebSettings preserves valid user customizations', () => {
   assert.equal(custom.defaultStudyTrack, 'kedinasan');
 });
 
-test('getFontScalePx and UI_TRANSLATIONS provide valid values for both ID and EN', () => {
+test('getFontScalePx and UI_TRANSLATIONS provide valid values for all 6 supported languages', () => {
   assert.equal(getFontScalePx('compact'), 15);
   assert.equal(getFontScalePx('normal'), 16);
   assert.equal(getFontScalePx('large'), 17.5);
   assert.equal(USER_ACCENT_THEMES.length, 4);
-  assert.ok(UI_TRANSLATIONS.id.navSettings);
-  assert.ok(UI_TRANSLATIONS.en.navSettings);
+  const langs = ['id', 'en', 'ar', 'zh', 'ja', 'ko'] as const;
+  for (const lang of langs) {
+    assert.ok(UI_TRANSLATIONS[lang].navSettings);
+    assert.ok(UI_TRANSLATIONS[lang].navHome);
+    assert.ok(UI_TRANSLATIONS[lang].joinLobbyCta);
+    assert.equal(sanitizeUserWebSettings({ language: lang }).language, lang);
+  }
   assert.notEqual(UI_TRANSLATIONS.id.navHome, UI_TRANSLATIONS.en.navHome);
+  assert.notEqual(UI_TRANSLATIONS.ar.navHome, UI_TRANSLATIONS.zh.navHome);
+  assert.notEqual(UI_TRANSLATIONS.ja.navHome, UI_TRANSLATIONS.ko.navHome);
 });
 
 test('sanitizeLegacySiteCopy rewrites Lobi 3D and Karakter 3D copy to Lobi Kuis and Avatar', () => {

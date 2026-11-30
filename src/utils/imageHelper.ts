@@ -1,5 +1,9 @@
 import type { QuizQuestion } from '../types/quiz';
-import { stripHtmlAndXmlToText } from './quizLogic';
+import {
+  annotateFormattedChoicesInHtml,
+  extractQuizQuestionsFromHtmlTables,
+  stripHtmlAndXmlToText,
+} from './quizLogic';
 
 export interface QuestionImageBBox {
   page: number;
@@ -76,9 +80,10 @@ export function compressDataUrlImage(
 export function extractHtmlImagesAndPlaceholders(html: string): {
   textWithPlaceholders: string;
   images: string[];
+  tableQuestions: QuizQuestion[];
 } {
   const images: string[] = [];
-  const replacedHtml = html.replace(
+  const withImageTokens = html.replace(
     /<img\b[^>]*\bsrc=["'](data:image\/[^"']+)["'][^>]*>/gi,
     (_match, src: string) => {
       const idx = images.length;
@@ -86,9 +91,12 @@ export function extractHtmlImagesAndPlaceholders(html: string): {
       return `\n[[IMG_${idx}]]\n`;
     }
   );
+  const { tableQuestions, remainingHtml } = extractQuizQuestionsFromHtmlTables(withImageTokens);
+  const annotatedHtml = annotateFormattedChoicesInHtml(remainingHtml);
   return {
-    textWithPlaceholders: stripHtmlAndXmlToText(replacedHtml),
+    textWithPlaceholders: stripHtmlAndXmlToText(annotatedHtml),
     images,
+    tableQuestions,
   };
 }
 

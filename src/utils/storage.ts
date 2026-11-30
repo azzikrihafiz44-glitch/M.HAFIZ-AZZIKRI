@@ -65,11 +65,33 @@ export function loadRooms(): Record<string, QuizRoom> {
   }
 }
 
+let lastSavedRoomsJson = '';
+let lastSavedHistoryJson = '';
+
 export function saveRooms(rooms: Record<string, QuizRoom>): void {
   try {
-    localStorage.setItem(KEYS.ROOMS, JSON.stringify(rooms));
+    const compactRooms: Record<string, QuizRoom> = {};
+    for (const [code, room] of Object.entries(rooms)) {
+      if (!room) continue;
+      compactRooms[code] = {
+        ...room,
+        questions: Array.isArray(room.questions)
+          ? room.questions.map((q) => {
+              if (q.image && q.image.startsWith('data:image/') && q.image.length > 16_000) {
+                const { image: _skipHugeDataUrl, ...rest } = q;
+                return rest;
+              }
+              return q;
+            })
+          : [],
+      };
+    }
+    const serialized = JSON.stringify(compactRooms);
+    if (serialized === lastSavedRoomsJson) return;
+    lastSavedRoomsJson = serialized;
+    localStorage.setItem(KEYS.ROOMS, serialized);
   } catch {
-    // ignore
+    // ignore storage quota errors
   }
 }
 
@@ -102,7 +124,10 @@ export function loadHistory(): HistoryRecord[] {
 
 export function saveHistory(records: HistoryRecord[]): void {
   try {
-    localStorage.setItem(KEYS.HISTORY, JSON.stringify(records));
+    const serialized = JSON.stringify(records.slice(0, 500));
+    if (serialized === lastSavedHistoryJson) return;
+    lastSavedHistoryJson = serialized;
+    localStorage.setItem(KEYS.HISTORY, serialized);
   } catch {
     // ignore
   }

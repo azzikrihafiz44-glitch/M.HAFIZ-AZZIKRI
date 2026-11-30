@@ -22,7 +22,7 @@
 }
 
 html {
-  background: #071124;
+  background: #021817;
   color: #f8fafc;
   overflow-x: hidden;
   max-width: 100%;
@@ -39,36 +39,36 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Midnight Sapphire, Teal & Amber Space Canvas */
+/* Deep Islamic Emerald-Teal & Champagne Gold Canvas */
 .galaxy-nebula-bg {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 68% 54% at 14% 12%, rgba(14, 165, 233, 0.16) 0%, transparent 62%),
-    radial-gradient(ellipse 58% 50% at 86% 18%, rgba(20, 184, 166, 0.14) 0%, transparent 60%),
-    radial-gradient(ellipse 54% 46% at 50% 92%, rgba(245, 158, 11, 0.1) 0%, transparent 62%),
-    radial-gradient(ellipse 42% 38% at 22% 72%, rgba(56, 189, 248, 0.08) 0%, transparent 58%),
-    linear-gradient(155deg, #050b18 0%, #09152e 52%, #0e2044 100%);
+    radial-gradient(ellipse 68% 54% at 14% 12%, rgba(16, 185, 129, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 50% at 86% 18%, rgba(251, 191, 36, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 54% 46% at 50% 92%, rgba(20, 184, 166, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 42% 38% at 22% 72%, rgba(5, 150, 105, 0.12) 0%, transparent 58%),
+    linear-gradient(155deg, #021413 0%, #042825 50%, #073832 100%);
 }
 
+/* Islamic 8-Pointed Rub el Hizb Geometric Girih Lattice */
 .galaxy-grid-overlay {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
+  opacity: 0.72;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23fbbf24' stroke-opacity='0.065' stroke-width='0.9'%3E%3Crect x='22' y='22' width='52' height='52'/%3E%3Crect x='22' y='22' width='52' height='52' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='11' stroke='%2310b981' stroke-opacity='0.08'/%3E%3Cpath d='M48 0 L48 16 M48 80 L48 96 M0 48 L16 48 M80 48 L96 48'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
 }
 
-/* Twinkling Starfield */
+/* Twinkling Islamic Starlight */
 @keyframes starTwinkle {
   0%, 100% {
-    opacity: 0.22;
+    opacity: 0.24;
     transform: scale(0.85);
   }
   50% {
-    opacity: 0.92;
-    transform: scale(1.2);
+    opacity: 0.94;
+    transform: scale(1.22);
   }
 }
 
@@ -78,7 +78,7 @@ body {
   animation: starTwinkle 3.8s ease-in-out infinite;
 }
 
-/* Diagonal Shooting Stars (Meteors) */
+/* Golden Noor Shooting Stars */
 @keyframes shootingMeteor {
   0% {
     transform: translate3d(0, 0, 0) rotate(-32deg);
@@ -102,8 +102,8 @@ body {
   width: 120px;
   height: 1.5px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(254, 240, 138, 0.95), rgba(56, 189, 248, 0.55), transparent);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.96), rgba(52, 211, 153, 0.55), transparent);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
   opacity: 0;
 }
 
@@ -125,85 +125,120 @@ body {
   animation: shootingMeteor 14s linear 8.4s infinite;
 }
 
-/* Zero-Gravity Floating Astronaut Animations */
-@keyframes astroFloatPrimary {
-  0%, 100% {
-    transform: translate3d(0px, 0px, 0px) rotate(-4deg);
-  }
-  50% {
-    transform: translate3d(-12px, -20px, 0px) rotate(5deg);
-  }
-}
-
-@keyframes astroFloatSecondary {
-  0%, 100% {
-    transform: translate3d(0px, 0px, 0px) rotate(8deg);
-  }
-  50% {
-    transform: translate3d(14px, -16px, 0px) rotate(-6deg);
-  }
-}
-
-@keyframes astroWave {
-  0%, 100% {
+/* Islamic Ornamental Animations: Rotating Girih Mandala, Swinging Lanterns, Hilal & Floating Noor */
+@keyframes girihSpin {
+  0% {
     transform: rotate(0deg);
   }
-  50% {
-    transform: rotate(9deg);
+  100% {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes astroThrusterPulse {
+@keyframes girihSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes lanternSwing {
   0%, 100% {
+    transform: rotate(-3.2deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(3.2deg) translateY(3px);
+  }
+}
+
+@keyframes lanternGlowPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes hilalFloat {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(-6px, -12px, 0px) rotate(3deg);
+  }
+}
+
+@keyframes noorRise {
+  0% {
+    transform: translate3d(0px, 0px, 0px) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
     opacity: 0.6;
-    transform: scaleY(0.92);
   }
-  50% {
-    opacity: 0.95;
-    transform: scaleY(1.12);
-  }
-}
-
-@keyframes planetFloat {
-  0%, 100% {
-    transform: translateY(0px) rotate(-2deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(2deg);
+  100% {
+    transform: translate3d(18px, -110px, 0px) scale(1.15);
+    opacity: 0;
   }
 }
 
-.astro-float-primary {
-  animation: astroFloatPrimary 7.5s ease-in-out infinite;
+.islamic-mandala-cw {
+  animation: girihSpin 64s linear infinite;
+  will-change: transform;
 }
 
-.astro-float-secondary {
-  animation: astroFloatSecondary 9.5s ease-in-out infinite;
+.islamic-mandala-ccw {
+  animation: girihSpinReverse 84s linear infinite;
+  will-change: transform;
 }
 
-.astro-wave-arm {
-  transform-origin: 138px 112px;
-  animation: astroWave 3.2s ease-in-out infinite;
+.islamic-lantern-swing {
+  transform-origin: top center;
+  animation: lanternSwing 6.4s ease-in-out infinite;
+  will-change: transform;
 }
 
-.astro-thruster {
-  transform-origin: 60px 152px;
-  animation: astroThrusterPulse 1.4s ease-in-out infinite;
+.islamic-lantern-swing-slow {
+  transform-origin: top center;
+  animation: lanternSwing 7.8s ease-in-out 1.4s infinite reverse;
+  will-change: transform;
 }
 
-.galaxy-planet-float {
-  animation: planetFloat 11s ease-in-out infinite;
+.islamic-lantern-flame {
+  transform-origin: center;
+  animation: lanternGlowPulse 2.8s ease-in-out infinite;
 }
 
-/* Cosmic Azure & Teal Nebula Clouds */
+.islamic-hilal-float {
+  animation: hilalFloat 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.islamic-noor-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fef08a 0%, #fbbf24 48%, transparent 100%);
+  animation: noorRise 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Emerald & Golden Noor Aurora Clouds */
 @keyframes nebulaDrift {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.55;
+    opacity: 0.58;
   }
   50% {
     transform: translate3d(24px, -16px, 0) scale(1.06);
-    opacity: 0.85;
+    opacity: 0.88;
   }
 }
 
@@ -214,7 +249,7 @@ body {
   width: 56vw;
   height: 52vh;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, rgba(20, 184, 166, 0.08) 45%, transparent 72%);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(20, 184, 166, 0.08) 45%, transparent 72%);
   filter: blur(64px);
   animation: nebulaDrift 20s ease-in-out infinite;
 }
@@ -226,64 +261,38 @@ body {
   width: 58vw;
   height: 54vh;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(20, 184, 166, 0.14) 0%, rgba(245, 158, 11, 0.08) 45%, transparent 72%);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.14) 0%, rgba(16, 185, 129, 0.09) 45%, transparent 72%);
   filter: blur(68px);
   animation: nebulaDrift 24s ease-in-out 4s infinite reverse;
 }
 
-/* Animated Cruising Space Rocket */
-@keyframes rocketCruise {
-  0% {
-    transform: translate3d(-14vw, 18vh, 0) rotate(32deg) scale(0.85);
-    opacity: 0;
-  }
-  8% {
-    opacity: 0.85;
-  }
-  88% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate3d(114vw, -36vh, 0) rotate(32deg) scale(1);
-    opacity: 0;
-  }
-}
-
-.cosmic-rocket-flight {
-  position: absolute;
-  top: 42%;
-  left: 0;
-  animation: rocketCruise 28s linear 2s infinite;
-  opacity: 0;
-}
-
-/* Royal Sapphire & Teal Glass Cards */
+/* Islamic Emerald-Jade & Gold Glass Cards */
 .cosmic-portal-card {
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .cosmic-portal-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.42);
-  background-color: rgba(15, 33, 68, 0.94);
+  transform: translateY(-3px);
+  border-color: rgba(251, 191, 36, 0.45);
+  background-color: rgba(6, 52, 46, 0.94);
   box-shadow:
-    0 20px 44px rgba(3, 10, 28, 0.65),
-    inset 0 1px 0 rgba(125, 211, 252, 0.2);
+    0 20px 44px rgba(1, 20, 18, 0.68),
+    inset 0 1px 0 rgba(253, 224, 71, 0.22);
 }
 
 .glass-card {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(13, 27, 56, 0.86) 0%,
-    rgba(9, 19, 42, 0.92) 100%
+    rgba(6, 42, 38, 0.86) 0%,
+    rgba(3, 26, 24, 0.93) 100%
   );
-  border: 1px solid rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.2);
   box-shadow:
-    0 18px 44px rgba(3, 10, 28, 0.58),
-    inset 0 1px 0 rgba(125, 211, 252, 0.1);
+    0 18px 44px rgba(1, 18, 16, 0.6),
+    inset 0 1px 0 rgba(167, 243, 208, 0.12);
   backdrop-filter: blur(20px) saturate(125%);
 }
 
@@ -291,13 +300,13 @@ body {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(15, 32, 66, 0.9) 0%,
-    rgba(9, 20, 45, 0.94) 100%
+    rgba(7, 48, 42, 0.91) 0%,
+    rgba(3, 28, 26, 0.95) 100%
   );
-  border: 1px solid rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.24);
   box-shadow:
-    0 26px 64px rgba(3, 10, 28, 0.72),
-    inset 0 1px 0 rgba(125, 211, 252, 0.16);
+    0 26px 64px rgba(1, 18, 16, 0.74),
+    inset 0 1px 0 rgba(253, 230, 138, 0.16);
   backdrop-filter: blur(24px) saturate(130%);
 }
 
@@ -305,10 +314,10 @@ body {
   content: '';
   position: absolute;
   top: 0;
-  left: 16%;
-  right: 16%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.68), rgba(251, 191, 36, 0.55), transparent);
+  left: 14%;
+  right: 14%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.62), rgba(251, 191, 36, 0.78), rgba(52, 211, 153, 0.62), transparent);
   pointer-events: none;
 }
 
@@ -338,7 +347,7 @@ body {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(56, 189, 248, 0.12) 50%,
+    rgba(251, 191, 36, 0.14) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -347,12 +356,12 @@ body {
 
 /* Primary High-Contrast Champagne Amber Gold CTA Button */
 .btn-gold {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 58%, #d97706 100%);
-  color: #071124;
-  border: 1px solid rgba(254, 243, 199, 0.65);
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 52%, #d97706 100%);
+  color: #03201d;
+  border: 1px solid rgba(254, 243, 199, 0.72);
   box-shadow:
-    0 8px 24px rgba(245, 158, 11, 0.28),
-    inset 0 1px 0 rgba(255, 251, 235, 0.7);
+    0 8px 24px rgba(245, 158, 11, 0.3),
+    inset 0 1px 0 rgba(255, 251, 235, 0.78);
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, background-color 0.18s ease, filter 0.18s ease;
 }
 
@@ -362,9 +371,9 @@ body {
 
 .btn-gold:hover:not(:disabled) {
   transform: translateY(-1.5px);
-  background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 55%, #f59e0b 100%);
+  background: linear-gradient(135deg, #fef08a 0%, #fcd34d 55%, #f59e0b 100%);
   box-shadow:
-    0 12px 30px rgba(245, 158, 11, 0.38),
+    0 12px 30px rgba(245, 158, 11, 0.42),
     inset 0 1px 0 #fffbeb;
 }
 
@@ -375,7 +384,7 @@ body {
 
 .btn-3d {
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, filter 0.18s ease;
-  box-shadow: 0 8px 20px rgba(3, 10, 28, 0.45), inset 0 1px 0 rgba(125, 211, 252, 0.16);
+  box-shadow: 0 8px 20px rgba(1, 20, 18, 0.48), inset 0 1px 0 rgba(167, 243, 208, 0.18);
 }
 
 .btn-3d:hover:not(:disabled) {
@@ -387,110 +396,186 @@ body {
   transform: translateY(0.5px);
 }
 
-/* Sapphire & Sky Quiz Choice Surface */
+/* Emerald & Gold Quiz Choice Surface */
 .quiz-choice-btn {
-  background: rgba(13, 27, 56, 0.88);
-  border-color: rgba(56, 189, 248, 0.22);
+  background: rgba(5, 36, 33, 0.9);
+  border-color: rgba(52, 211, 153, 0.24);
   color: #f8fafc;
-  box-shadow: 0 2px 10px rgba(3, 10, 28, 0.35);
+  box-shadow: 0 2px 10px rgba(1, 18, 16, 0.35);
 }
 .quiz-choice-btn:hover:not(:disabled) {
-  background: rgba(19, 41, 82, 0.96);
-  border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 8px 22px rgba(14, 165, 233, 0.2);
+  background: rgba(8, 52, 47, 0.96);
+  border-color: rgba(251, 191, 36, 0.58);
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.22);
   transform: translateY(-1px);
 }
 .quiz-choice-key {
-  background: #0f2447;
-  border-color: rgba(56, 189, 248, 0.28);
-  color: #bae6fd;
+  background: #063530;
+  border-color: rgba(52, 211, 153, 0.32);
+  color: #a7f3d0;
 }
 .quiz-choice-btn:hover:not(:disabled) .quiz-choice-key {
   background: #f59e0b;
   border-color: #fde68a;
-  color: #071124;
+  color: #03201d;
 }
 
-/* Deep Royal Navy Tint for Slate Surfaces in Dark Mode */
+/* Deep Mosque Emerald-Teal Tint for Dark Mode Utility Containers */
 html:not([data-theme='light']) .bg-slate-950,
+html:not([data-theme='light']) .bg-slate-950\/95,
 html:not([data-theme='light']) .bg-slate-950\/90,
 html:not([data-theme='light']) .bg-slate-950\/85,
 html:not([data-theme='light']) .bg-slate-950\/80,
+html:not([data-theme='light']) .bg-slate-950\/75,
 html:not([data-theme='light']) .bg-slate-950\/70,
-html:not([data-theme='light']) .bg-slate-950\/60 {
-  background-color: rgba(8, 17, 36, 0.9);
+html:not([data-theme='light']) .bg-slate-950\/60,
+html:not([data-theme='light']) .bg-\[\#071124\],
+html:not([data-theme='light']) .bg-\[\#071124\]\/92,
+html:not([data-theme='light']) .bg-\[\#071124\]\/90,
+html:not([data-theme='light']) .bg-\[\#071124\]\/85,
+html:not([data-theme='light']) .bg-\[\#050b18\]\/92 {
+  background-color: rgba(3, 24, 22, 0.92);
 }
 
 html:not([data-theme='light']) .bg-slate-900,
+html:not([data-theme='light']) .bg-slate-900\/95,
+html:not([data-theme='light']) .bg-slate-900\/90,
 html:not([data-theme='light']) .bg-slate-900\/85,
 html:not([data-theme='light']) .bg-slate-900\/80,
 html:not([data-theme='light']) .bg-slate-900\/75,
 html:not([data-theme='light']) .bg-slate-900\/70,
 html:not([data-theme='light']) .bg-slate-900\/65,
-html:not([data-theme='light']) .bg-slate-900\/60 {
-  background-color: rgba(14, 29, 60, 0.86);
+html:not([data-theme='light']) .bg-slate-900\/60,
+html:not([data-theme='light']) .bg-\[\#09162e\],
+html:not([data-theme='light']) .bg-\[\#09162e\]\/90,
+html:not([data-theme='light']) .bg-\[\#09162e\]\/85,
+html:not([data-theme='light']) .bg-\[\#09162e\]\/80,
+html:not([data-theme='light']) .bg-\[\#09162e\]\/75,
+html:not([data-theme='light']) .bg-\[\#09162e\]\/70,
+html:not([data-theme='light']) .bg-\[\#0b1a38\]\/90,
+html:not([data-theme='light']) .bg-\[\#0b1b3a\] {
+  background-color: rgba(6, 38, 35, 0.88);
 }
 
 html:not([data-theme='light']) .bg-slate-800,
-html:not([data-theme='light']) .bg-slate-800\/85 {
-  background-color: rgba(23, 45, 88, 0.84);
+html:not([data-theme='light']) .bg-slate-800\/90,
+html:not([data-theme='light']) .bg-slate-800\/85,
+html:not([data-theme='light']) .bg-slate-800\/80,
+html:not([data-theme='light']) .bg-\[\#0d1f42\] {
+  background-color: rgba(9, 54, 49, 0.88);
 }
 
-/* Light Mode Theme Overrides (Crisp Sky Mist, Ocean Sapphire & Teal Accents) */
+html:not([data-theme='light']) header {
+  background-color: rgba(3, 27, 25, 0.88) !important;
+  border-bottom-color: rgba(251, 191, 36, 0.2) !important;
+}
+
+/* Light Mode Theme Overrides (Vibrant Noor Daylight: Emerald, Sky Azure, Saffron Gold & Jewel Indigo) */
 html[data-theme='light'] {
-  background: linear-gradient(160deg, #f0f7ff 0%, #e4effd 55%, #dbeafe 100%) !important;
-  color: #0b1936 !important;
+  background: linear-gradient(155deg, #ecfdf5 0%, #f0f9ff 48%, #fffbeb 100%) !important;
+  color: #0b253c !important;
 }
 
 html[data-theme='light'] body {
   background: transparent !important;
-  color: #0b1936 !important;
+  color: #0b253c !important;
 }
 
 html[data-theme='light'] .galaxy-nebula-bg {
   background:
-    radial-gradient(ellipse 68% 54% at 14% 12%, rgba(14, 165, 233, 0.14) 0%, transparent 62%),
-    radial-gradient(ellipse 60% 50% at 86% 20%, rgba(20, 184, 166, 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 48% 42% at 50% 90%, rgba(245, 158, 11, 0.08) 0%, transparent 60%),
-    linear-gradient(160deg, #f0f7ff 0%, #e4effd 55%, #dbeafe 100%) !important;
+    radial-gradient(ellipse 68% 54% at 12% 10%, rgba(16, 185, 129, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 62% 52% at 88% 16%, rgba(251, 191, 36, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 56% 48% at 50% 88%, rgba(14, 165, 233, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 46% 40% at 18% 74%, rgba(99, 102, 241, 0.12) 0%, transparent 58%),
+    linear-gradient(155deg, #f2fcf8 0%, #eef8ff 50%, #fffaf0 100%) !important;
+}
+
+html[data-theme='light'] .nebula-aurora-1 {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(14, 165, 233, 0.14) 48%, transparent 72%) !important;
+  opacity: 0.72;
+}
+
+html[data-theme='light'] .nebula-aurora-2 {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(236, 72, 153, 0.08) 48%, transparent 72%) !important;
+  opacity: 0.68;
 }
 
 html[data-theme='light'] .galaxy-grid-overlay {
-  background-image:
-    linear-gradient(rgba(14, 116, 144, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 116, 144, 0.045) 1px, transparent 1px) !important;
+  opacity: 0.75;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23059669' stroke-opacity='0.095' stroke-width='0.9'%3E%3Crect x='22' y='22' width='52' height='52'/%3E%3Crect x='22' y='22' width='52' height='52' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='11' stroke='%23d97706' stroke-opacity='0.14'/%3E%3Cpath d='M48 0 L48 16 M48 80 L48 96 M0 48 L16 48 M80 48 L96 48'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-theme='light'] .galaxy-star {
-  opacity: 0.35 !important;
+  opacity: 0.55 !important;
+}
+
+html[data-theme='light'] .islamic-skyline-path {
+  fill: rgba(16, 185, 129, 0.16) !important;
+  stroke: rgba(217, 119, 6, 0.36) !important;
 }
 
 html[data-theme='light'] .text-gold-gradient {
-  background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #0d9488 100%) !important;
+  background: linear-gradient(135deg, #047857 0%, #0284c7 48%, #d97706 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
 }
 
 html[data-theme='light'] header {
-  background: rgba(240, 247, 255, 0.9) !important;
-  border-color: rgba(2, 132, 199, 0.14) !important;
-  box-shadow: 0 4px 20px rgba(11, 25, 54, 0.06) !important;
+  background: linear-gradient(90deg, rgba(242, 253, 248, 0.94) 0%, rgba(240, 249, 255, 0.94) 60%, rgba(255, 251, 235, 0.94) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.24) !important;
+  box-shadow: 0 6px 24px rgba(15, 118, 110, 0.08) !important;
 }
 
 html[data-theme='light'] footer {
-  background: rgba(240, 247, 255, 0.92) !important;
-  border-color: rgba(2, 132, 199, 0.14) !important;
+  background: linear-gradient(90deg, rgba(236, 253, 245, 0.94) 0%, rgba(240, 249, 255, 0.94) 55%, rgba(255, 251, 235, 0.94) 100%) !important;
+  border-color: rgba(14, 165, 233, 0.22) !important;
+  color: #0f2942 !important;
 }
 
-html[data-theme='light'] .glass-card,
-html[data-theme='light'] .hero-glow-card {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border-color: rgba(2, 132, 199, 0.16) !important;
+html[data-theme='light'] .glass-card {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(240, 253, 248, 0.9) 55%,
+    rgba(240, 249, 255, 0.9) 100%
+  ) !important;
+  border-color: rgba(16, 185, 129, 0.24) !important;
   box-shadow:
-    0 18px 40px rgba(11, 25, 54, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
-  color: #0b1936;
+    0 16px 38px rgba(14, 116, 144, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  color: #0b253c;
+}
+
+html[data-theme='light'] .hero-glow-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(236, 253, 245, 0.92) 48%,
+    rgba(254, 249, 195, 0.65) 100%
+  ) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  box-shadow:
+    0 22px 52px rgba(5, 150, 105, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  color: #0b253c;
+}
+
+html[data-theme='light'] .cosmic-portal-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 253, 250, 0.92) 100%);
+  border-color: rgba(14, 165, 233, 0.22);
+  box-shadow: 0 10px 26px rgba(14, 116, 144, 0.08);
+  color: #0b253c;
+}
+
+html[data-theme='light'] .cosmic-portal-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 158, 11, 0.65) !important;
+  background: linear-gradient(155deg, #ffffff 0%, #ecfdf5 55%, #fef3c7 100%) !important;
+  background-color: #ffffff !important;
+  box-shadow:
+    0 20px 42px rgba(5, 150, 105, 0.16),
+    inset 0 1px 0 #ffffff !important;
 }
 
 html[data-theme='light'] .text-white,
@@ -499,7 +584,7 @@ html[data-theme='light'] .text-zinc-100,
 html[data-theme='light'] .text-zinc-200,
 html[data-theme='light'] [class*='text-slate-100'],
 html[data-theme='light'] [class*='text-slate-200'] {
-  color: #0b1936 !important;
+  color: #0b1f3a !important;
 }
 
 html[data-theme='light'] .text-zinc-300,
@@ -517,13 +602,13 @@ html[data-theme='light'] [class*='text-sky-400'],
 html[data-theme='light'] [class*='text-cyan-100'],
 html[data-theme='light'] [class*='text-cyan-200'],
 html[data-theme='light'] [class*='text-cyan-300'] {
-  color: #0369a1 !important;
+  color: #0284c7 !important;
 }
 
 html[data-theme='light'] [class*='text-teal-100'],
 html[data-theme='light'] [class*='text-teal-200'],
 html[data-theme='light'] [class*='text-teal-300'] {
-  color: #0f766e !important;
+  color: #0d9488 !important;
 }
 
 html[data-theme='light'] [class*='text-indigo-100'],
@@ -532,7 +617,7 @@ html[data-theme='light'] [class*='text-indigo-300'],
 html[data-theme='light'] [class*='text-purple-100'],
 html[data-theme='light'] [class*='text-purple-200'],
 html[data-theme='light'] [class*='text-purple-300'] {
-  color: #1d4ed8 !important;
+  color: #4f46e5 !important;
 }
 
 html[data-theme='light'] [class*='text-amber-100'],
@@ -545,18 +630,18 @@ html[data-theme='light'] [class*='text-rose-100'],
 html[data-theme='light'] [class*='text-rose-200'],
 html[data-theme='light'] [class*='text-rose-300'],
 html[data-theme='light'] [class*='text-rose-400'] {
-  color: #be123c !important;
+  color: #e11d48 !important;
 }
 
 html[data-theme='light'] [class*='text-pink-200'],
 html[data-theme='light'] [class*='text-pink-300'] {
-  color: #9d174d !important;
+  color: #db2777 !important;
 }
 
 html[data-theme='light'] [class*='text-emerald-100'],
 html[data-theme='light'] [class*='text-emerald-200'],
 html[data-theme='light'] [class*='text-emerald-300'] {
-  color: #047857 !important;
+  color: #059669 !important;
 }
 
 html[data-theme='light'] .bg-sky-500,
@@ -573,50 +658,51 @@ html[data-theme='light'] .bg-sky-600 *,
 html[data-theme='light'] .bg-teal-500,
 html[data-theme='light'] .bg-teal-500 *,
 html[data-theme='light'] .bg-emerald-600 *,
+html[data-theme='light'] .bg-indigo-600 *,
 html[data-theme='light'] .bg-rose-600 * {
   color: #ffffff !important;
 }
 
 /* 28-Day Study Consistency Heatmap Cells */
 .study-heat-cell-0 {
-  background-color: rgba(15, 31, 61, 0.72);
+  background-color: rgba(4, 38, 34, 0.76);
   color: #94a3b8;
 }
 .study-heat-cell-1 {
-  background-color: rgba(14, 165, 233, 0.2);
-  color: #bae6fd;
+  background-color: rgba(16, 185, 129, 0.24);
+  color: #a7f3d0;
 }
 .study-heat-cell-2 {
-  background-color: rgba(20, 184, 166, 0.34);
+  background-color: rgba(20, 184, 166, 0.36);
   color: #99f6e4;
 }
 .study-heat-cell-3 {
-  background-color: rgba(14, 165, 233, 0.56);
+  background-color: rgba(5, 150, 105, 0.6);
   color: #ffffff;
 }
 .study-heat-cell-4 {
-  background-color: rgba(245, 158, 11, 0.75);
-  color: #071124;
+  background-color: rgba(245, 158, 11, 0.78);
+  color: #03201d;
 }
 
 html[data-theme='light'] .study-heat-cell-0 {
-  background-color: #e8f1fd !important;
+  background-color: #e2e8f0 !important;
   color: #475569 !important;
 }
 html[data-theme='light'] .study-heat-cell-1 {
-  background-color: #bae6fd !important;
-  color: #0c4a6e !important;
+  background-color: #a7f3d0 !important;
+  color: #064e3b !important;
 }
 html[data-theme='light'] .study-heat-cell-2 {
-  background-color: #99f6e4 !important;
-  color: #115e59 !important;
+  background-color: #7dd3fc !important;
+  color: #0c4a6e !important;
 }
 html[data-theme='light'] .study-heat-cell-3 {
-  background-color: #0284c7 !important;
+  background-color: #10b981 !important;
   color: #ffffff !important;
 }
 html[data-theme='light'] .study-heat-cell-4 {
-  background-color: #d97706 !important;
+  background-color: #f59e0b !important;
   color: #ffffff !important;
 }
 
@@ -650,28 +736,40 @@ html[data-theme='light'] .bg-slate-800\/80,
 html[data-theme='light'] .bg-slate-800\/75,
 html[data-theme='light'] .bg-slate-800,
 html[data-theme='light'] [class*='bg-[#0'] {
-  background-color: #eef5ff !important;
-  color: #0b1936 !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #0b253c !important;
 }
 
 html[data-theme='light'] .from-sky-950\/90,
 html[data-theme='light'] [class*='from-[#0'] {
-  background-image: linear-gradient(120deg, #e0f2fe 0%, #f0f9ff 52%, #ccfbf1 100%) !important;
-  color: #0b1936 !important;
+  background-image: linear-gradient(125deg, #d1fae5 0%, #e0f2fe 52%, #fef3c7 100%) !important;
+  color: #0b253c !important;
 }
 
+/* Vibrant Category Jewel Tints in Light Mode */
 html[data-theme='light'] .bg-sky-950\/90,
 html[data-theme='light'] .bg-sky-950\/80,
+html[data-theme='light'] .bg-sky-950\/60,
+html[data-theme='light'] .bg-sky-950 {
+  background-color: #e0f2fe !important;
+  color: #075985 !important;
+}
+
 html[data-theme='light'] .bg-teal-950\/75,
 html[data-theme='light'] .bg-teal-950\/35,
+html[data-theme='light'] .bg-teal-950 {
+  background-color: #ccfbf1 !important;
+  color: #115e59 !important;
+}
+
 html[data-theme='light'] .bg-indigo-950\/60,
 html[data-theme='light'] .bg-indigo-950\/50,
 html[data-theme='light'] .bg-indigo-950\/35,
 html[data-theme='light'] .bg-indigo-950\/45,
 html[data-theme='light'] .bg-indigo-950\/20,
 html[data-theme='light'] .bg-purple-950\/50 {
-  background-color: #e0f2fe !important;
-  color: #0c4a6e !important;
+  background-color: #ede9fe !important;
+  color: #3730a3 !important;
 }
 
 html[data-theme='light'] .bg-emerald-950,
@@ -679,6 +777,9 @@ html[data-theme='light'] .bg-emerald-950\/95,
 html[data-theme='light'] .bg-emerald-950\/90,
 html[data-theme='light'] .bg-emerald-950\/80,
 html[data-theme='light'] .bg-emerald-950\/60,
+html[data-theme='light'] .bg-emerald-950\/50,
+html[data-theme='light'] .bg-emerald-950\/40,
+html[data-theme='light'] .bg-emerald-950\/35,
 html[data-theme='light'] .bg-emerald-950\/30 {
   background-color: #d1fae5 !important;
   color: #065f46 !important;
@@ -696,7 +797,9 @@ html[data-theme='light'] .bg-rose-950\/75 {
 html[data-theme='light'] .bg-amber-950,
 html[data-theme='light'] .bg-amber-950\/90,
 html[data-theme='light'] .bg-amber-950\/75,
-html[data-theme='light'] .bg-amber-950\/45 {
+html[data-theme='light'] .bg-amber-950\/60,
+html[data-theme='light'] .bg-amber-950\/45,
+html[data-theme='light'] .bg-amber-950\/35 {
   background-color: #fef3c7 !important;
   color: #92400e !important;
 }
@@ -707,8 +810,8 @@ html[data-theme='light'] .bg-white\/\[0\.04\],
 html[data-theme='light'] .bg-white\/\[0\.05\],
 html[data-theme='light'] .bg-white\/\[0\.06\],
 html[data-theme='light'] .bg-white\/\[0\.08\] {
-  background-color: #eef5ff !important;
-  border-color: rgba(2, 132, 199, 0.18) !important;
+  background-color: rgba(240, 253, 249, 0.92) !important;
+  border-color: rgba(14, 165, 233, 0.2) !important;
 }
 
 html[data-theme='light'] .border-white\/10,
@@ -719,39 +822,47 @@ html[data-theme='light'] .border-white\/\[0\.1\],
 html[data-theme='light'] .border-sky-400\/15,
 html[data-theme='light'] .border-sky-400\/20,
 html[data-theme='light'] .border-sky-400\/25 {
-  border-color: rgba(2, 132, 199, 0.2) !important;
+  border-color: rgba(14, 165, 233, 0.24) !important;
 }
 
 html[data-theme='light'] .btn-gold {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0f766e 100%) !important;
-  border-color: #0369a1 !important;
-  color: #ffffff !important;
-  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28) !important;
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 52%, #f59e0b 100%) !important;
+  border-color: #d97706 !important;
+  color: #062c27 !important;
+  box-shadow:
+    0 10px 24px rgba(245, 158, 11, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-theme='light'] .btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fef08a 0%, #fcd34d 52%, #f59e0b 100%) !important;
+  box-shadow: 0 14px 28px rgba(245, 158, 11, 0.42) !important;
 }
 
 html[data-theme='light'] .btn-gold,
 html[data-theme='light'] .btn-gold * {
-  color: #ffffff !important;
+  color: #062c27 !important;
 }
 
 html[data-theme='light'] .quiz-choice-btn {
-  background: #ffffff !important;
-  border-color: rgba(2, 132, 199, 0.22) !important;
-  color: #0b1936 !important;
-  box-shadow: 0 2px 8px rgba(11, 25, 54, 0.05) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-color: rgba(14, 165, 233, 0.26) !important;
+  color: #0b253c !important;
+  box-shadow: 0 3px 10px rgba(14, 116, 144, 0.06) !important;
 }
 html[data-theme='light'] .quiz-choice-btn:hover:not(:disabled) {
-  background: #f0f9ff !important;
-  border-color: #0284c7 !important;
+  background: linear-gradient(180deg, #ecfdf5 0%, #e0f2fe 100%) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.14) !important;
 }
 html[data-theme='light'] .quiz-choice-key {
   background: #e0f2fe !important;
-  border-color: rgba(2, 132, 199, 0.3) !important;
+  border-color: rgba(14, 165, 233, 0.35) !important;
   color: #0369a1 !important;
 }
 html[data-theme='light'] .quiz-choice-btn:hover:not(:disabled) .quiz-choice-key {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
+  background: #10b981 !important;
+  border-color: #059669 !important;
   color: #ffffff !important;
 }
 
@@ -760,11 +871,11 @@ html[data-theme='light'] .quiz-choice-btn:hover:not(:disabled) .quiz-choice-key 
   height: 6px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(7, 17, 36, 0.78);
+  background: rgba(3, 24, 22, 0.8);
   border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.35);
+  background: rgba(251, 191, 36, 0.36);
   border-radius: 999px;
 }
 
@@ -995,20 +1106,218 @@ html[data-theme='light'] .quiz-choice-btn:hover:not(:disabled) .quiz-choice-key 
   transform: rotateY(180deg);
 }
 
+/* Rich GPU-Composited Web & Islamic UI Animations */
+@keyframes viewSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cardStaggerEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes questionEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes feedbackPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes choiceCorrectBounce {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes choiceWrongShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes podiumRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scaleY(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, -8px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes modalPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes shimmerGoldSweep {
+  0% {
+    background-position: -180% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+@keyframes badgeGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.28);
+  }
+}
+
+.anim-view-enter {
+  animation: viewSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-card-enter {
+  animation: cardStaggerEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 65ms) both;
+}
+
+.anim-stagger-item {
+  animation: cardStaggerEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 45ms) both;
+}
+
+.anim-question-enter {
+  animation: questionEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-feedback-pop {
+  animation: feedbackPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-choice-correct {
+  animation: choiceCorrectBounce 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-choice-wrong {
+  animation: choiceWrongShake 0.4s ease-in-out both;
+}
+
+.anim-podium-rise {
+  transform-origin: bottom center;
+  animation: podiumRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 110ms) both;
+}
+
+.anim-toast-in {
+  animation: toastSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-pop-in {
+  animation: modalPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-shimmer-gold {
+  background-size: 220% auto;
+  animation: shimmerGoldSweep 6s linear infinite;
+}
+
+.anim-badge-glow {
+  animation: badgeGlowPulse 3.2s ease-in-out infinite;
+}
+
+.anim-icon-float {
+  animation: floatSlow 3.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .galaxy-star,
   .shooting-star,
-  .astro-float-primary,
-  .astro-float-secondary,
-  .astro-wave-arm,
-  .astro-thruster,
-  .galaxy-planet-float,
+  .islamic-mandala-cw,
+  .islamic-mandala-ccw,
+  .islamic-lantern-swing,
+  .islamic-lantern-swing-slow,
+  .islamic-lantern-flame,
+  .islamic-hilal-float,
+  .islamic-noor-mote,
   .nebula-aurora-1,
   .nebula-aurora-2,
-  .cosmic-rocket-flight,
   .holo-scanline,
-  .intro-astro-bob,
-  .intro-astro-wave {
+  .anim-view-enter,
+  .anim-card-enter,
+  .anim-stagger-item,
+  .anim-question-enter,
+  .anim-feedback-pop,
+  .anim-choice-correct,
+  .anim-choice-wrong,
+  .anim-podium-rise,
+  .anim-toast-in,
+  .anim-pop-in,
+  .anim-shimmer-gold,
+  .anim-badge-glow,
+  .anim-icon-float,
+  .animate-float,
+  .animate-pulse {
     animation: none !important;
   }
 }
@@ -1016,15 +1325,29 @@ html[data-theme='light'] .quiz-choice-btn:hover:not(:disabled) .quiz-choice-key 
 /* Per-User Web Settings Overrides */
 html[data-motion='reduced'] .galaxy-star,
 html[data-motion='reduced'] .shooting-star,
-html[data-motion='reduced'] .astro-float-primary,
-html[data-motion='reduced'] .astro-float-secondary,
-html[data-motion='reduced'] .astro-wave-arm,
-html[data-motion='reduced'] .astro-thruster,
-html[data-motion='reduced'] .galaxy-planet-float,
+html[data-motion='reduced'] .islamic-mandala-cw,
+html[data-motion='reduced'] .islamic-mandala-ccw,
+html[data-motion='reduced'] .islamic-lantern-swing,
+html[data-motion='reduced'] .islamic-lantern-swing-slow,
+html[data-motion='reduced'] .islamic-lantern-flame,
+html[data-motion='reduced'] .islamic-hilal-float,
+html[data-motion='reduced'] .islamic-noor-mote,
 html[data-motion='reduced'] .nebula-aurora-1,
 html[data-motion='reduced'] .nebula-aurora-2,
-html[data-motion='reduced'] .cosmic-rocket-flight,
 html[data-motion='reduced'] .holo-scanline,
+html[data-motion='reduced'] .anim-view-enter,
+html[data-motion='reduced'] .anim-card-enter,
+html[data-motion='reduced'] .anim-stagger-item,
+html[data-motion='reduced'] .anim-question-enter,
+html[data-motion='reduced'] .anim-feedback-pop,
+html[data-motion='reduced'] .anim-choice-correct,
+html[data-motion='reduced'] .anim-choice-wrong,
+html[data-motion='reduced'] .anim-podium-rise,
+html[data-motion='reduced'] .anim-toast-in,
+html[data-motion='reduced'] .anim-pop-in,
+html[data-motion='reduced'] .anim-shimmer-gold,
+html[data-motion='reduced'] .anim-badge-glow,
+html[data-motion='reduced'] .anim-icon-float,
 html[data-motion='reduced'] .animate-pulse,
 html[data-motion='reduced'] .animate-float {
   animation: none !important;
@@ -1033,8 +1356,8 @@ html[data-motion='reduced'] .animate-float {
 
 html[data-contrast='high'] .glass-card,
 html[data-contrast='high'] .hero-glow-card {
-  background: rgba(7, 17, 36, 0.97) !important;
-  border-color: rgba(56, 189, 248, 0.4) !important;
+  background: rgba(2, 24, 22, 0.97) !important;
+  border-color: rgba(251, 191, 36, 0.44) !important;
   backdrop-filter: none !important;
 }
 
@@ -1111,3 +1434,194 @@ html[data-theme='light'][data-accent='gold'] .text-gold-gradient {
   background-clip: text !important;
   color: transparent !important;
 }
+
+/* Tactile 3D Raised Pop-Up & Spring Press Animations on Interaction */
+@keyframes interactivePressBounce {
+  0% {
+    transform: translate3d(0, 1px, 0) scale(0.97);
+  }
+  65% {
+    transform: translate3d(0, -3px, 0) scale(1.022);
+  }
+  100% {
+    transform: translate3d(0, -2px, 0) scale(1.015);
+  }
+}
+
+@keyframes eqBarBounce {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar-1 {
+  transform-origin: bottom;
+  animation: eqBarBounce 0.72s ease-in-out infinite;
+}
+.eq-bar-2 {
+  transform-origin: bottom;
+  animation: eqBarBounce 0.54s ease-in-out 0.16s infinite;
+}
+.eq-bar-3 {
+  transform-origin: bottom;
+  animation: eqBarBounce 0.66s ease-in-out 0.32s infinite;
+}
+
+.interactive-pop {
+  transition:
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.24s ease,
+    border-color 0.22s ease,
+    filter 0.22s ease;
+  will-change: transform;
+}
+
+.interactive-pop:hover:not(:disabled) {
+  transform: translate3d(0, -4px, 0) scale(1.018);
+  box-shadow:
+    0 16px 32px -8px rgba(1, 20, 18, 0.45),
+    0 0 0 1px rgba(251, 191, 36, 0.28);
+}
+
+html[data-theme='light'] .interactive-pop:hover:not(:disabled) {
+  box-shadow:
+    0 16px 30px -8px rgba(15, 118, 110, 0.2),
+    0 0 0 1px rgba(16, 185, 129, 0.28);
+}
+
+.interactive-pop:active:not(:disabled) {
+  transform: translate3d(0, 1px, 0) scale(0.975);
+}
+
+/* Global Spring Lift on Interactive Buttons, Links, Cards & Inputs */
+button:not(:disabled):not(.speech-bubble-3d):not(#btn-edge-music-sidebar),
+a[href]:not(.no-pop) {
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+button:not(:disabled):not(.speech-bubble-3d):not(#btn-edge-music-sidebar):hover,
+a[href]:not(.no-pop):hover {
+  transform: translate3d(0, -2.5px, 0) scale(1.022);
+}
+
+button:not(:disabled):not(.speech-bubble-3d):not(#btn-edge-music-sidebar):active,
+a[href]:not(.no-pop):active {
+  transform: translate3d(0, 1px, 0) scale(0.972);
+}
+
+header button:not(:disabled):hover {
+  box-shadow: 0 8px 18px -6px rgba(16, 185, 129, 0.26);
+}
+
+.cosmic-portal-card {
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.24s ease,
+    background-color 0.24s ease,
+    box-shadow 0.28s ease;
+}
+
+.cosmic-portal-card:hover {
+  transform: translate3d(0, -5px, 0) scale(1.015);
+}
+
+.cosmic-portal-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.99);
+}
+
+.glass-card,
+.hero-glow-card {
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.28s ease,
+    border-color 0.24s ease;
+}
+
+.glass-card:hover {
+  transform: translate3d(0, -2.5px, 0);
+}
+
+.quiz-choice-btn {
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.quiz-choice-btn:hover:not(:disabled) {
+  transform: translate3d(0, -3px, 0) scale(1.014) !important;
+}
+
+.quiz-choice-btn:active:not(:disabled) {
+  transform: translate3d(0, 1px, 0) scale(0.985) !important;
+}
+
+.quiz-choice-key {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+}
+
+.quiz-choice-btn:hover:not(:disabled) .quiz-choice-key {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+select:focus,
+textarea:focus {
+  transform: translate3d(0, -1.5px, 0) scale(1.004);
+  box-shadow: 0 10px 22px -8px rgba(16, 185, 129, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a,
+  .interactive-pop,
+  .cosmic-portal-card,
+  .glass-card,
+  .hero-glow-card,
+  .quiz-choice-btn,
+  .quiz-choice-key,
+  input,
+  select,
+  textarea,
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3 {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+html[data-motion='reduced'] button,
+html[data-motion='reduced'] a,
+html[data-motion='reduced'] .interactive-pop,
+html[data-motion='reduced'] .cosmic-portal-card,
+html[data-motion='reduced'] .glass-card,
+html[data-motion='reduced'] .hero-glow-card,
+html[data-motion='reduced'] .quiz-choice-btn,
+html[data-motion='reduced'] .eq-bar-1,
+html[data-motion='reduced'] .eq-bar-2,
+html[data-motion='reduced'] .eq-bar-3 {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  transform: none !important;
+}
+

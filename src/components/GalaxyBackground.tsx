@@ -1,208 +1,203 @@
 import React from 'react';
 
 const STARS = [
-  { top: '6%', left: '8%', size: 2, delay: '0s', dur: '3.2s', color: '#e0f2fe' },
+  { top: '6%', left: '8%', size: 2, delay: '0s', dur: '3.2s', color: '#fef08a' },
   { top: '11%', left: '22%', size: 2.5, delay: '0.8s', dur: '4.1s', color: '#fde68a' },
-  { top: '8%', left: '38%', size: 1.5, delay: '1.5s', dur: '2.9s', color: '#38bdf8' },
+  { top: '8%', left: '38%', size: 1.5, delay: '1.5s', dur: '2.9s', color: '#6ee7b7' },
   { top: '14%', left: '54%', size: 2, delay: '0.4s', dur: '3.8s', color: '#5eead4' },
   { top: '7%', left: '68%', size: 2, delay: '1.9s', dur: '3.4s', color: '#fef08a' },
-  { top: '12%', left: '84%', size: 2.5, delay: '0.3s', dur: '4.4s', color: '#7dd3fc' },
+  { top: '12%', left: '84%', size: 2.5, delay: '0.3s', dur: '4.4s', color: '#fbbf24' },
   { top: '18%', left: '93%', size: 1.5, delay: '1.1s', dur: '3.1s', color: '#fbbf24' },
-  { top: '24%', left: '14%', size: 2, delay: '2.2s', dur: '3.9s', color: '#e0f2fe' },
-  { top: '28%', left: '31%', size: 1.5, delay: '0.6s', dur: '2.7s', color: '#2dd4bf' },
+  { top: '24%', left: '14%', size: 2, delay: '2.2s', dur: '3.9s', color: '#fef9c3' },
+  { top: '28%', left: '31%', size: 1.5, delay: '0.6s', dur: '2.7s', color: '#34d399' },
   { top: '22%', left: '47%', size: 2, delay: '1.7s', dur: '4.0s', color: '#fde68a' },
-  { top: '26%', left: '63%', size: 2.5, delay: '0.2s', dur: '3.5s', color: '#38bdf8' },
-  { top: '31%', left: '78%', size: 1.5, delay: '1.3s', dur: '3.0s', color: '#f8fafc' },
+  { top: '26%', left: '63%', size: 2.5, delay: '0.2s', dur: '3.5s', color: '#6ee7b7' },
+  { top: '31%', left: '78%', size: 1.5, delay: '1.3s', dur: '3.0s', color: '#fef3c7' },
   { top: '36%', left: '6%', size: 2, delay: '2.0s', dur: '4.2s', color: '#fcd34d' },
   { top: '42%', left: '19%', size: 1.5, delay: '0.9s', dur: '2.8s', color: '#5eead4' },
-  { top: '39%', left: '42%', size: 2, delay: '1.4s', dur: '3.6s', color: '#7dd3fc' },
+  { top: '39%', left: '42%', size: 2, delay: '1.4s', dur: '3.6s', color: '#a7f3d0' },
   { top: '45%', left: '58%', size: 1.5, delay: '0.5s', dur: '3.3s', color: '#fef08a' },
-  { top: '41%', left: '88%', size: 2.5, delay: '2.4s', dur: '4.1s', color: '#38bdf8' },
-  { top: '52%', left: '11%', size: 2, delay: '1.0s', dur: '3.7s', color: '#f8fafc' },
+  { top: '41%', left: '88%', size: 2.5, delay: '2.4s', dur: '4.1s', color: '#34d399' },
+  { top: '52%', left: '11%', size: 2, delay: '1.0s', dur: '3.7s', color: '#fef9c3' },
   { top: '56%', left: '27%', size: 2.5, delay: '0.1s', dur: '4.5s', color: '#fbbf24' },
   { top: '51%', left: '49%', size: 1.5, delay: '1.8s', dur: '2.9s', color: '#5eead4' },
-  { top: '58%', left: '72%', size: 2, delay: '0.7s', dur: '3.5s', color: '#7dd3fc' },
+  { top: '58%', left: '72%', size: 2, delay: '0.7s', dur: '3.5s', color: '#a7f3d0' },
   { top: '62%', left: '91%', size: 2, delay: '2.1s', dur: '3.8s', color: '#fde68a' },
-  { top: '67%', left: '16%', size: 2, delay: '0.4s', dur: '4.0s', color: '#38bdf8' },
-  { top: '71%', left: '34%', size: 1.5, delay: '1.6s', dur: '3.1s', color: '#f8fafc' },
+  { top: '67%', left: '16%', size: 2, delay: '0.4s', dur: '4.0s', color: '#6ee7b7' },
+  { top: '71%', left: '34%', size: 1.5, delay: '1.6s', dur: '3.1s', color: '#fef3c7' },
   { top: '69%', left: '55%', size: 2, delay: '2.5s', dur: '3.6s', color: '#2dd4bf' },
   { top: '74%', left: '79%', size: 2.5, delay: '0.8s', dur: '4.3s', color: '#fcd34d' },
-  { top: '81%', left: '9%', size: 2, delay: '1.2s', dur: '3.4s', color: '#7dd3fc' },
+  { top: '81%', left: '9%', size: 2, delay: '1.2s', dur: '3.4s', color: '#a7f3d0' },
   { top: '85%', left: '25%', size: 1.5, delay: '0.3s', dur: '2.8s', color: '#fef08a' },
-  { top: '82%', left: '44%', size: 2, delay: '1.9s', dur: '4.2s', color: '#38bdf8' },
+  { top: '82%', left: '44%', size: 2, delay: '1.9s', dur: '4.2s', color: '#34d399' },
   { top: '88%', left: '66%', size: 2, delay: '0.6s', dur: '3.3s', color: '#5eead4' },
   { top: '84%', left: '86%', size: 1.5, delay: '1.5s', dur: '3.9s', color: '#fde68a' },
-  { top: '93%', left: '15%', size: 2, delay: '2.3s', dur: '3.5s', color: '#f8fafc' },
-  { top: '91%', left: '52%', size: 1.5, delay: '0.9s', dur: '3.0s', color: '#7dd3fc' },
-  { top: '95%', left: '76%', size: 2, delay: '1.4s', dur: '4.1s', color: '#fbbf24' },
 ];
 
-export const AstronautSVG: React.FC<{ idPrefix: string; className?: string }> = ({
+const NOOR_MOTES = [
+  { left: '12%', bottom: '8%', size: 6, delay: '0s', dur: '11s' },
+  { left: '26%', bottom: '4%', size: 5, delay: '2.4s', dur: '13s' },
+  { left: '45%', bottom: '6%', size: 7, delay: '1.2s', dur: '10.5s' },
+  { left: '64%', bottom: '10%', size: 5, delay: '3.8s', dur: '12.5s' },
+  { left: '82%', bottom: '5%', size: 6, delay: '0.7s', dur: '11.5s' },
+  { left: '92%', bottom: '12%', size: 4, delay: '4.5s', dur: '14s' },
+];
+
+const IslamicLanternSVG: React.FC<{ idPrefix: string; className?: string }> = ({
   idPrefix,
   className = '',
 }) => (
   <svg
-    viewBox="0 0 220 260"
+    viewBox="0 0 96 200"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
     aria-hidden="true"
   >
     <defs>
-      <linearGradient id={`${idPrefix}-suit`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="55%" stopColor="#e2e8f0" />
-        <stop offset="100%" stopColor="#94a3b8" />
-      </linearGradient>
-      <linearGradient id={`${idPrefix}-visor`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#38bdf8" />
-        <stop offset="48%" stopColor="#0369a1" />
-        <stop offset="100%" stopColor="#082f49" />
-      </linearGradient>
-      <linearGradient id={`${idPrefix}-flame`} x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={`${idPrefix}-gold`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#fef08a" />
-        <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.88" />
-        <stop offset="100%" stopColor="#ea580c" stopOpacity="0" />
+        <stop offset="50%" stopColor="#fbbf24" />
+        <stop offset="100%" stopColor="#b45309" />
       </linearGradient>
-      <linearGradient id={`${idPrefix}-accent`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stopColor="#fbbf24" />
-        <stop offset="100%" stopColor="#0ea5e9" />
-      </linearGradient>
+      <radialGradient id={`${idPrefix}-glow`} cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#fef9c3" stopOpacity="0.95" />
+        <stop offset="55%" stopColor="#fbbf24" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+      </radialGradient>
     </defs>
 
-    {/* Jetpack Thruster Plume */}
-    <g className="astro-thruster">
-      <path
-        d="M54 152 C46 176 52 198 62 214 C70 196 72 174 66 152 Z"
-        fill={`url(#${idPrefix}-flame)`}
-      />
-      <path
-        d="M58 152 C54 168 57 182 62 194 C66 182 67 168 63 152 Z"
-        fill="#fef9c3"
-        opacity="0.92"
-      />
-    </g>
+    {/* Suspension Chain */}
+    <line x1="48" y1="0" x2="48" y2="42" stroke={`url(#${idPrefix}-gold)`} strokeWidth="2.2" />
+    <circle cx="48" cy="46" r="5" stroke={`url(#${idPrefix}-gold)`} strokeWidth="2" />
 
-    {/* Backpack (Sapphire Tech Pack) */}
+    {/* Crown Dome */}
+    <path
+      d="M30 76 C33 56 42 52 48 50 C54 52 63 56 66 76 Z"
+      fill="#064e3b"
+      stroke={`url(#${idPrefix}-gold)`}
+      strokeWidth="2"
+    />
+    <rect x="26" y="75" width="44" height="6" rx="3" fill={`url(#${idPrefix}-gold)`} />
+
+    {/* Glowing Core Light Aura */}
+    <circle cx="48" cy="108" r="30" fill={`url(#${idPrefix}-glow)`} className="islamic-lantern-flame" />
+
+    {/* Lantern Glass Body */}
+    <path
+      d="M29 81 L67 81 L74 106 L64 138 L32 138 L22 106 Z"
+      fill="rgba(251, 191, 36, 0.16)"
+      stroke={`url(#${idPrefix}-gold)`}
+      strokeWidth="2.2"
+    />
+    {/* Arch Lattice Windows inside Lantern */}
+    <path
+      d="M39 136 L39 98 C39 90 48 87 48 87 C48 87 57 90 57 98 L57 136"
+      stroke="#fde68a"
+      strokeWidth="1.5"
+      opacity="0.85"
+    />
+    <line x1="48" y1="81" x2="48" y2="138" stroke="#fde68a" strokeWidth="1.2" opacity="0.65" />
+
+    {/* Inner Candle Flame */}
+    <path
+      d="M48 97 C44 104 43 111 48 117 C53 111 52 104 48 97 Z"
+      fill="#fef08a"
+      className="islamic-lantern-flame"
+    />
+
+    {/* Base Finial */}
+    <rect x="30" y="138" width="36" height="6" rx="3" fill={`url(#${idPrefix}-gold)`} />
+    <path
+      d="M36 144 L60 144 L48 164 Z"
+      fill="#064e3b"
+      stroke={`url(#${idPrefix}-gold)`}
+      strokeWidth="1.8"
+    />
+    <circle cx="48" cy="171" r="3.5" fill="#fde68a" />
+  </svg>
+);
+
+const GirihMandalaSVG: React.FC<{ idPrefix: string; className?: string }> = ({
+  idPrefix,
+  className = '',
+}) => (
+  <svg
+    viewBox="0 0 240 240"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id={`${idPrefix}-stroke`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fde68a" stopOpacity="0.65" />
+        <stop offset="50%" stopColor="#34d399" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#fbbf24" stopOpacity="0.6" />
+      </linearGradient>
+    </defs>
+    <circle cx="120" cy="120" r="108" stroke={`url(#${idPrefix}-stroke)`} strokeWidth="1" strokeDasharray="4 6" />
+    <circle cx="120" cy="120" r="88" stroke={`url(#${idPrefix}-stroke)`} strokeWidth="1.3" />
+    {/* Outer 8-Point Rub el Hizb */}
+    <rect x="44" y="44" width="152" height="152" stroke={`url(#${idPrefix}-stroke)`} strokeWidth="1.4" />
     <rect
       x="44"
-      y="90"
-      width="34"
-      height="66"
-      rx="12"
-      fill="#0f2952"
-      stroke="#38bdf8"
-      strokeWidth="2"
+      y="44"
+      width="152"
+      height="152"
+      transform="rotate(45 120 120)"
+      stroke={`url(#${idPrefix}-stroke)`}
+      strokeWidth="1.4"
     />
-    <rect x="50" y="98" width="22" height="10" rx="4" fill="#38bdf8" opacity="0.85" />
-    <rect x="52" y="144" width="16" height="10" rx="3" fill="#082f49" />
-
-    {/* Antenna on Backpack */}
-    <line x1="56" y1="90" x2="48" y2="56" stroke="#7dd3fc" strokeWidth="2.5" strokeLinecap="round" />
-    <circle cx="47" cy="53" r="4" fill="#fbbf24" />
-
-    {/* Left Leg (Floating) */}
-    <path
-      d="M84 166 L68 208 C65 215 71 222 79 221 L92 218 C96 217 99 213 100 208 L108 172 Z"
-      fill={`url(#${idPrefix}-suit)`}
-      stroke="#64748b"
-      strokeWidth="1.5"
-    />
-    <rect x="64" y="210" width="32" height="14" rx="7" transform="rotate(-10 64 210)" fill="#0369a1" />
-    <rect x="68" y="214" width="24" height="4" rx="2" transform="rotate(-10 68 214)" fill="#fbbf24" />
-
-    {/* Right Leg (Bent in Zero-G) */}
-    <path
-      d="M114 168 L132 204 C136 211 144 212 150 207 L158 198 C161 194 161 188 157 184 L134 158 Z"
-      fill={`url(#${idPrefix}-suit)`}
-      stroke="#64748b"
-      strokeWidth="1.5"
-    />
-    <rect x="136" y="196" width="32" height="14" rx="7" transform="rotate(28 136 196)" fill="#0369a1" />
-    <rect x="140" y="200" width="22" height="4" rx="2" transform="rotate(28 140 200)" fill="#fbbf24" />
-
-    {/* Torso Spacesuit */}
+    {/* Inner 8-Point Star */}
+    <rect x="68" y="68" width="104" height="104" stroke="#fbbf24" strokeOpacity="0.45" strokeWidth="1.2" />
     <rect
-      x="72"
-      y="94"
-      width="68"
-      height="78"
-      rx="24"
-      fill={`url(#${idPrefix}-suit)`}
-      stroke="#64748b"
-      strokeWidth="1.5"
+      x="68"
+      y="68"
+      width="104"
+      height="104"
+      transform="rotate(45 120 120)"
+      stroke="#34d399"
+      strokeOpacity="0.45"
+      strokeWidth="1.2"
     />
-    {/* Chest Control Module */}
-    <rect
-      x="88"
-      y="112"
-      width="36"
-      height="26"
-      rx="7"
-      fill="#082f49"
-      stroke="#38bdf8"
-      strokeWidth="1.5"
-    />
-    <rect x="94" y="118" width="12" height="6" rx="2" fill="#2dd4bf" />
-    <circle cx="114" cy="121" r="3" fill="#fbbf24" />
-    <rect x="94" y="128" width="24" height="4" rx="2" fill="#38bdf8" opacity="0.9" />
+    <circle cx="120" cy="120" r="34" stroke="#fde68a" strokeOpacity="0.55" strokeWidth="1.4" />
+    <circle cx="120" cy="120" r="10" fill="#fbbf24" fillOpacity="0.35" />
+  </svg>
+);
 
-    {/* Waist Belt */}
-    <rect x="74" y="152" width="64" height="10" rx="5" fill={`url(#${idPrefix}-accent)`} />
-
-    {/* Left Arm */}
+const HilalCrescentSVG: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 180 180"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="hilal-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fef9c3" />
+        <stop offset="48%" stopColor="#fde047" />
+        <stop offset="100%" stopColor="#d97706" />
+      </linearGradient>
+      <radialGradient id="hilal-halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.28" />
+        <stop offset="60%" stopColor="#10b981" stopOpacity="0.1" />
+        <stop offset="100%" stopColor="transparent" />
+      </radialGradient>
+    </defs>
+    <circle cx="90" cy="90" r="82" fill="url(#hilal-halo)" />
+    {/* Graceful Crescent Moon */}
     <path
-      d="M74 106 L44 122 C37 126 35 134 40 140 L48 148 C53 153 61 151 66 145 L82 126 Z"
-      fill={`url(#${idPrefix}-suit)`}
-      stroke="#64748b"
-      strokeWidth="1.5"
+      d="M108 32 C68 34 38 66 40 105 C42 142 74 166 112 158 C84 156 64 134 64 102 C64 68 83 44 108 32 Z"
+      fill="url(#hilal-gold)"
     />
-    <circle cx="42" cy="138" r="10" fill="#0369a1" stroke="#7dd3fc" strokeWidth="1.5" />
-
-    {/* Right Arm (Waving in Zero-G) */}
-    <g className="astro-wave-arm">
-      <path
-        d="M136 106 L168 84 C174 79 183 82 185 89 L188 99 C189 106 184 112 177 113 L138 124 Z"
-        fill={`url(#${idPrefix}-suit)`}
-        stroke="#64748b"
-        strokeWidth="1.5"
-      />
-      <circle cx="182" cy="92" r="10.5" fill="#0369a1" stroke="#fde68a" strokeWidth="1.5" />
+    {/* 8-Point Rub el Hizb Companion Star */}
+    <g transform="translate(124, 72)">
+      <rect x="-9" y="-9" width="18" height="18" fill="#fef08a" opacity="0.92" />
+      <rect x="-9" y="-9" width="18" height="18" transform="rotate(45)" fill="#fde047" opacity="0.92" />
+      <circle cx="0" cy="0" r="4" fill="#ffffff" />
     </g>
-
-    {/* Helmet Outer Shell */}
-    <circle
-      cx="108"
-      cy="62"
-      r="40"
-      fill={`url(#${idPrefix}-suit)`}
-      stroke="#7dd3fc"
-      strokeWidth="2"
-    />
-    {/* Helmet Neck Ring */}
-    <rect x="82" y="92" width="52" height="10" rx="5" fill="#0369a1" stroke="#fbbf24" strokeWidth="1.2" />
-
-    {/* Reflective Ocean-Sapphire Visor */}
-    <ellipse
-      cx="114"
-      cy="62"
-      rx="28"
-      ry="24"
-      fill={`url(#${idPrefix}-visor)`}
-      stroke="#bae6fd"
-      strokeWidth="2"
-    />
-    {/* Visor Starlight Reflection */}
-    <path
-      d="M98 48 C105 42 119 42 128 47"
-      stroke="#e0f2fe"
-      strokeWidth="3.5"
-      strokeLinecap="round"
-      opacity="0.92"
-    />
-    <circle cx="129" cy="56" r="3" fill="#fde047" opacity="0.95" />
-    <circle cx="104" cy="68" r="2" fill="#5eead4" opacity="0.85" />
-    <circle cx="120" cy="72" r="1.5" fill="#ffffff" opacity="0.9" />
   </svg>
 );
 
@@ -227,15 +222,30 @@ export const GalaxyBackground: React.FC<{ enabled?: boolean }> = ({ enabled = tr
       aria-hidden="true"
       className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none"
     >
-      {/* Midnight Sapphire, Teal & Gold Backdrop */}
+      {/* Deep Mosque Emerald-Teal & Gold Backdrop */}
       <div className="galaxy-nebula-bg" />
 
-      {/* Cosmic Azure & Teal Nebulas */}
+      {/* Emerald & Golden Noor Aurora Clouds */}
       <div className="nebula-aurora-1" />
       <div className="nebula-aurora-2" />
 
-      {/* Precision Architectural Grid */}
+      {/* Islamic 8-Pointed Geometric Girih Lattice */}
       <div className="galaxy-grid-overlay" />
+
+      {/* Rotating Islamic Geometric Mandalas */}
+      <div
+        data-testid="islamic-mandala-primary"
+        className="hidden sm:block absolute -top-20 -left-20 w-72 h-72 lg:w-96 lg:h-96 opacity-35 islamic-mandala-cw"
+      >
+        <GirihMandalaSVG idPrefix="girih-tl" className="w-full h-full" />
+      </div>
+
+      <div
+        data-testid="islamic-mandala-secondary"
+        className="hidden md:block absolute -bottom-24 -right-24 w-80 h-80 lg:w-[26rem] lg:h-[26rem] opacity-30 islamic-mandala-ccw"
+      >
+        <GirihMandalaSVG idPrefix="girih-br" className="w-full h-full" />
+      </div>
 
       {/* Twinkling Starfield */}
       {STARS.map((st, idx) => (
@@ -255,106 +265,90 @@ export const GalaxyBackground: React.FC<{ enabled?: boolean }> = ({ enabled = tr
         />
       ))}
 
-      {/* Sparkling 4-Point Cosmic Stars */}
+      {/* Sparkling 8-Pointed Rub el Hizb Accent Stars */}
       {[
         { top: '16%', left: '28%', color: '#fde047', delay: '0.5s' },
-        { top: '24%', left: '72%', color: '#38bdf8', delay: '1.8s' },
-        { top: '64%', left: '22%', color: '#2dd4bf', delay: '1.1s' },
-        { top: '76%', left: '84%', color: '#fbbf24', delay: '2.3s' },
+        { top: '24%', left: '72%', color: '#34d399', delay: '1.8s' },
+        { top: '64%', left: '22%', color: '#fbbf24', delay: '1.1s' },
+        { top: '76%', left: '84%', color: '#6ee7b7', delay: '2.3s' },
       ].map((sp, i) => (
         <svg
           key={i}
-          width="14"
-          height="14"
+          width="16"
+          height="16"
           viewBox="0 0 24 24"
           className="galaxy-star"
           style={{ top: sp.top, left: sp.left, animationDelay: sp.delay, animationDuration: '4.4s' }}
         >
-          <path
-            d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z"
-            fill={sp.color}
-          />
+          <rect x="6" y="6" width="12" height="12" fill={sp.color} opacity="0.85" />
+          <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" fill={sp.color} opacity="0.85" />
         </svg>
       ))}
 
-      {/* Animated Shooting Stars (Meteors) */}
+      {/* Gently Rising Golden Noor Light Motes */}
+      {NOOR_MOTES.map((mote, i) => (
+        <span
+          key={i}
+          className="islamic-noor-mote"
+          style={{
+            left: mote.left,
+            bottom: mote.bottom,
+            width: `${mote.size}px`,
+            height: `${mote.size}px`,
+            animationDelay: mote.delay,
+            animationDuration: mote.dur,
+          }}
+        />
+      ))}
+
+      {/* Golden Shooting Stars */}
       <span className="shooting-star shooting-star-1" />
       <span className="shooting-star shooting-star-2" />
       <span className="shooting-star shooting-star-3" />
 
-      {/* Animated Cruising Cobalt & Gold Space Rocket */}
-      <div className="hidden md:block cosmic-rocket-flight">
-        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-          <defs>
-            <linearGradient id="rocket-body" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#f8fafc" />
-              <stop offset="60%" stopColor="#7dd3fc" />
-              <stop offset="100%" stopColor="#0284c7" />
-            </linearGradient>
-            <linearGradient id="rocket-fire" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fef08a" />
-              <stop offset="50%" stopColor="#f59e0b" />
-              <stop offset="100%" stopColor="#ea580c" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d="M27 44 L32 61 L37 44 Z" fill="url(#rocket-fire)" />
-          <path d="M24 36 L14 44 L24 44 Z" fill="#f59e0b" />
-          <path d="M40 36 L50 44 L40 44 Z" fill="#0ea5e9" />
-          <path d="M32 6 C23 15 22 30 24 44 L40 44 C42 30 41 15 32 6 Z" fill="url(#rocket-body)" />
-          <circle cx="32" cy="24" r="5" fill="#082f49" stroke="#fde047" strokeWidth="2" />
-        </svg>
-      </div>
-
-      {/* Ringed Amber-Teal Exoplanet (Upper Left) */}
-      <div className="hidden sm:block absolute top-24 left-[3%] opacity-80 galaxy-planet-float">
-        <svg width="118" height="86" viewBox="0 0 118 86" fill="none">
-          <defs>
-            <radialGradient id="planet-body" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#5eead4" />
-              <stop offset="55%" stopColor="#0284c7" />
-              <stop offset="100%" stopColor="#082f49" />
-            </radialGradient>
-          </defs>
-          <ellipse
-            cx="59"
-            cy="45"
-            rx="54"
-            ry="15"
-            transform="rotate(-16 59 45)"
-            stroke="rgba(251, 191, 36, 0.55)"
-            strokeWidth="3"
-          />
-          <circle cx="59" cy="43" r="26" fill="url(#planet-body)" />
-          <path
-            d="M11 58 C34 65 86 50 109 32"
-            stroke="rgba(254, 240, 138, 0.75)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
-
-      {/* Primary Hero Animated Floating Astronaut (Upper Right) */}
+      {/* Gently Swinging Golden Islamic Lanterns (Fanous) in wide outer gutters */}
       <div
-        data-testid="galaxy-astronaut-primary"
-        className="absolute top-32 -right-3 sm:top-20 sm:right-6 lg:right-10 w-24 sm:w-44 lg:w-52 opacity-35 sm:opacity-95 astro-float-primary"
+        data-testid="islamic-lantern-left"
+        className="hidden 2xl:block absolute top-14 left-4 w-16 opacity-75 islamic-lantern-swing"
       >
-        <AstronautSVG
-          idPrefix="astro-main"
-          className="w-full h-auto drop-shadow-[0_18px_36px_rgba(2,132,199,0.35)]"
+        <IslamicLanternSVG
+          idPrefix="fanous-left"
+          className="w-full h-auto drop-shadow-[0_12px_28px_rgba(251,191,36,0.28)]"
         />
       </div>
 
-      {/* Secondary Distant Exploring Astronaut (Lower Left) */}
       <div
-        data-testid="galaxy-astronaut-secondary"
-        className="hidden md:block absolute bottom-12 left-3 lg:left-6 w-28 lg:w-32 opacity-80 astro-float-secondary"
+        data-testid="islamic-lantern-right"
+        className="hidden 2xl:block absolute top-14 right-44 w-12 opacity-65 islamic-lantern-swing-slow"
       >
-        <AstronautSVG
-          idPrefix="astro-sub"
-          className="w-full h-auto drop-shadow-[0_14px_28px_rgba(20,184,166,0.3)]"
+        <IslamicLanternSVG
+          idPrefix="fanous-right"
+          className="w-full h-auto drop-shadow-[0_10px_22px_rgba(251,191,36,0.22)]"
         />
       </div>
+
+      {/* Serene Glowing Crescent Moon (Hilal) & Companion Star (Upper Right) */}
+      <div
+        data-testid="islamic-hilal-moon"
+        className="absolute top-24 right-2 sm:top-20 sm:right-6 lg:right-8 w-24 sm:w-32 lg:w-36 opacity-35 sm:opacity-65 islamic-hilal-float"
+      >
+        <HilalCrescentSVG className="w-full h-auto drop-shadow-[0_14px_34px_rgba(251,191,36,0.28)]" />
+      </div>
+
+      {/* Subtle Islamic Mosque Dome Skyline Horizon along bottom edge */}
+      <svg
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+        className="hidden sm:block absolute bottom-0 inset-x-0 w-full h-20 opacity-20"
+      >
+        <path
+          className="islamic-skyline-path"
+          d="M0 120 L0 104 L120 104 C135 76 165 66 180 48 C195 66 225 76 240 104 L380 104 L390 58 L398 44 L406 58 L416 104 L590 104 C625 60 680 42 720 18 C760 42 815 60 850 104 L1024 104 L1034 58 L1042 44 L1050 58 L1060 104 L1200 104 C1215 76 1245 66 1260 48 C1275 66 1305 76 1320 104 L1440 104 L1440 120 Z"
+          fill="#052e2b"
+          stroke="rgba(251, 191, 36, 0.25)"
+          strokeWidth="1.2"
+        />
+      </svg>
     </div>
   );
 };

@@ -76,6 +76,7 @@ import { WardrobeModal } from './components/WardrobeModal';
 import { TutorialModal } from './components/TutorialModal';
 import { WebSettingsModal } from './components/WebSettingsModal';
 import { ParticipantAuthModal } from './components/ParticipantAuthModal';
+import { SpotifyMusicSidebar } from './components/SpotifyMusicSidebar';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import {
   DEFAULT_USER_WEB_SETTINGS,
@@ -269,11 +270,14 @@ export function App() {
   // Modals & Admin Auth
   const [wardrobeOpen, setWardrobeOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [musicSidebarOpen, setMusicSidebarOpen] = useState(false);
   const [adminNavUnlocked, setAdminNavUnlocked] = useState(false);
   const [adminAuthenticated, setAdminAuthenticated] = useState(false);
   const [adminGateOpen, setAdminGateOpen] = useState(false);
   const [googleScriptOpen, setGoogleScriptOpen] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const firebaseUserRef = useRef<User | null>(null);
+  firebaseUserRef.current = firebaseUser;
   const [authHydrated, setAuthHydrated] = useState(false);
   const [googleAutoConnectStatus, setGoogleAutoConnectStatus] =
     useState<AutoGoogleConnectStatus>('idle');
@@ -293,6 +297,8 @@ export function App() {
       return [];
     }
   });
+  const uploadedMaterialsRef = useRef<StudyModule[]>(uploadedMaterials);
+  uploadedMaterialsRef.current = uploadedMaterials;
   const [liveSessions, setLiveSessions] = useState<LiveTeachingSession[]>(() => {
     try {
       const raw = localStorage.getItem('hafiz_live_sessions_v1');
@@ -523,7 +529,8 @@ export function App() {
     async (silent = false) => {
       setIsSyncingCloud(true);
       try {
-        const isGoogleAdmin = Boolean(firebaseUser && isVerifiedAdminUser(firebaseUser));
+        const activeUser = firebaseUserRef.current;
+        const isGoogleAdmin = Boolean(activeUser && isVerifiedAdminUser(activeUser));
         const [
           cloudRooms,
           cloudHistory,
@@ -574,7 +581,7 @@ export function App() {
 
         // Auto-backup any locally uploaded rooms/materials not yet in Firestore Cloud
         // and flush any pending cloud deletions when Google Admin is active
-        const currentAdmin = firebaseUser;
+        const currentAdmin = activeUser;
         if (currentAdmin && isVerifiedAdminUser(currentAdmin)) {
           for (const delRoomCode of mergedDeletedRoomCodes) {
             if (cloudRooms[delRoomCode]) {
@@ -601,7 +608,7 @@ export function App() {
           }
           const cloudMatIds = new Set(cloudMaterials.map((m) => m.id));
           const remainingPending: string[] = [];
-          for (const localMat of uploadedMaterials) {
+          for (const localMat of uploadedMaterialsRef.current) {
             if (!deletedMatSet.has(localMat.id) && !cloudMatIds.has(localMat.id)) {
               try {
                 await saveMaterialToFirestore(localMat, currentAdmin.uid);
@@ -697,7 +704,7 @@ export function App() {
         setIsSyncingCloud(false);
       }
     },
-    [fetchPublicDirectory, fetchServerParticipantsList, firebaseUser, notify, uploadedMaterials]
+    [fetchPublicDirectory, fetchServerParticipantsList, notify]
   );
 
   // Restore participant session, admin session, public directory & server materials on mount
@@ -846,12 +853,10 @@ export function App() {
       if (user && user.email) {
         markManualGoogleLogout(false);
         setGoogleAutoConnectStatus('connected');
-        // Load participant's personal profile, avatar, quiz history, published Try Out rooms, and study materials
-        const [profile, personalHist, cloudRooms, cloudMaterials] = await Promise.all([
+        // Load participant's personal profile & quiz history (rooms/materials use persistent real-time listeners)
+        const [profile, personalHist] = await Promise.all([
           loadUserProfileFromFirestore(user.uid),
           listUserHistoryFromFirestore(user.uid),
-          listRoomsFromFirestore().catch(() => ({} as Record<string, QuizRoom>)),
-          listMaterialsFromFirestore().catch(() => [] as StudyModule[]),
         ]);
         const isEmailProvider = user.providerData.some((p) => p.providerId === 'password');
         const googlePhotoUrl = sanitizeParticipantPhotoUrl(user.photoURL);
@@ -883,32 +888,6 @@ export function App() {
           }));
         }
         setUserHistory(personalHist);
-        if (Object.keys(cloudRooms).length > 0) {
-          setRooms((prev) => {
-            const merged = mergeCloudAndPendingRooms(
-              cloudRooms,
-              prev,
-              readDeletedRoomCodes(),
-              DEFAULT_ROOM.code
-            );
-            saveRooms(merged);
-            return merged;
-          });
-        }
-        setUploadedMaterials((prev) => {
-          const mergedMaterials = mergeCloudAndPendingMaterials(
-            cloudMaterials,
-            prev,
-            readPendingLocalMaterialIds(),
-            readDeletedMaterialIds()
-          );
-          try {
-            localStorage.setItem(UPLOADED_MATERIALS_STORAGE_KEY, JSON.stringify(mergedMaterials));
-          } catch {
-            // ignore storage quota
-          }
-          return mergedMaterials;
-        });
         // Sync Google user into Database Peserta so Admin & fellow participants can see/manage their photo
         try {
           const idToken = await user.getIdToken();
@@ -2336,7 +2315,10 @@ export function App() {
   const handleUse5050 = () => {
     if (powerup5050Used || answersByIndex[qIndex] !== undefined) return;
     const q = currentRoom.questions[qIndex];
-    const toHide = compute5050HiddenIndices(q.choices.length, q.correctIndex);
+    const activeIndices = q.choices
+      .map((c, idx) => (idx < 2 || c.trim().length > 0 ? idx : -1))
+      .filter((i) => i >= 0);
+    const toHide = compute5050HiddenIndices(q.choices.length, q.correctIndex, activeIndices);
     setHiddenChoicesByIndex((prev) => ({ ...prev, [qIndex]: toHide }));
     setPowerup5050Used(true);
     notify('⚡ Bantuan 50:50 aktif! Opsi salah telah dieliminasi.', 'info');
@@ -3259,6 +3241,9 @@ export function App() {
             theme: prev.theme === 'dark' ? 'light' : 'dark',
           }))
         }
+        onChangeLanguage={(lang) => {
+          setWebSettings((prev) => ({ ...prev, language: lang }));
+        }}
         onOpenWebSettings={() => setWebSettingsOpen(true)}
         onOpenParticipantAuth={handleOpenParticipantAuth}
         onBrandClick={handleBrandClick}
@@ -3285,9 +3270,12 @@ export function App() {
         onSwitchStudent={() => setView('landing')}
         onOpenAdminGate={handleOpenAdminGate}
         onLogout={handleParticipantLogout}
+        musicSidebarOpen={musicSidebarOpen}
+        onToggleMusicSidebar={() => setMusicSidebarOpen((prev) => !prev)}
       />
 
       <main className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1">
+        <div key={view} className="anim-view-enter">
         {view === 'landing' && (
           <LandingView
             siteSettings={siteSettings}
@@ -3736,6 +3724,7 @@ export function App() {
             onNotify={notify}
           />
         )}
+        </div>
       </main>
 
       <footer className="relative z-10 border-t border-sky-400/15 bg-[#060f22]/92 backdrop-blur-xl py-8 mt-14">
@@ -3833,7 +3822,29 @@ export function App() {
         </div>
       </footer>
 
-      {/* Modals */}
+      {/* Modals & Sidebars */}
+      {!musicSidebarOpen && (
+        <button
+          type="button"
+          id="btn-edge-music-sidebar"
+          onClick={() => setMusicSidebarOpen(true)}
+          aria-label="Buka Sidebar Musik Spotify"
+          title="Buka Sidebar Musik & Murottal Spotify"
+          className="hidden lg:flex fixed right-5 bottom-5 z-30 items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600/95 hover:bg-emerald-500 text-white border border-amber-300/45 shadow-xl shadow-emerald-950/40 text-xs font-bold transition-transform hover:-translate-y-1"
+        >
+          <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse" aria-hidden="true" />
+          <span className="tracking-wide">Spotify Music</span>
+        </button>
+      )}
+
+      <SpotifyMusicSidebar
+        open={musicSidebarOpen}
+        theme={webSettings.theme}
+        language={webSettings.language}
+        onClose={() => setMusicSidebarOpen(false)}
+        onNotify={notify}
+      />
+
       <WardrobeModal
         open={wardrobeOpen}
         avatar={avatar}
@@ -3982,7 +3993,7 @@ export function App() {
           return (
             <div
               key={t.id}
-              className={`px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold max-w-xs ${colorClass}`}
+              className={`anim-toast-in px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold max-w-xs ${colorClass}`}
             >
               {t.text}
             </div>

@@ -35,7 +35,7 @@ import {
   type KedinasanSubtestKey,
   type KedinasanSubtestScores,
 } from '../utils/kedinasanAnalysis';
-import type { UserWebLanguage } from '../utils/webSettings';
+import { UI_TRANSLATIONS, type UserWebLanguage } from '../utils/webSettings';
 import type { SavedSkdSummary } from '../utils/participantAuth';
 
 const STORAGE_KEY_SUBTESTS = 'hafiz_utbk_subtests_v1';
@@ -143,6 +143,7 @@ export const UtbkCampusAnalyzer: React.FC<UtbkCampusAnalyzerProps> = ({
   const [mode, setMode] = useState<CampusAnalyzerMode>(initialMode);
   const [savingSkd, setSavingSkd] = useState(false);
   const isEn = language === 'en';
+  const t = UI_TRANSLATIONS[language] || UI_TRANSLATIONS.id;
 
   useEffect(() => {
     setMode(initialMode);
@@ -367,13 +368,7 @@ export const UtbkCampusAnalyzer: React.FC<UtbkCampusAnalyzerProps> = ({
                 : `Kalkulator Rasionalisasi Sekolah Kedinasan · Penjumlahan SKD (TWK + TIU + TKP)`}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-gold-gradient">
-            {mode === 'utbk'
-              ? isEn
-                ? 'Indonesian Universities & Majors UTBK Analyzer'
-                : 'Analisis Kampus & Jurusan se-Indonesia (UTBK-SNBT)'
-              : isEn
-                ? 'Civil Service Colleges Analyzer (SKD BKN)'
-                : 'Analisis Sekolah Kedinasan (SKD BKN)'}
+            {mode === 'utbk' ? t.heroQuickUtbk : t.heroQuickKedinasan}
           </h1>
           <p className="text-sm text-slate-300 max-w-2xl">
             {mode === 'utbk'
@@ -427,7 +422,7 @@ export const UtbkCampusAnalyzer: React.FC<UtbkCampusAnalyzerProps> = ({
             onClick={onBackHome}
             className="px-4 py-2.5 rounded-xl bg-slate-800/85 hover:bg-slate-700/85 border border-sky-400/30 text-xs font-bold text-sky-100 transition whitespace-nowrap"
           >
-            ← Beranda
+            {t.backHome}
           </button>
         </div>
       </div>
