@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import heroAtriumImg from '../assets/images/hero_islamic_scholar_atrium_1796122084473.jpg';
 import {
   ArrowRight,
   Compass,
@@ -126,6 +127,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onDeleteUploadedRoom,
   onUploadFounderPhoto,
 }) => {
+  const [heroImgError, setHeroImgError] = useState(false);
+  const [failedPhotoKeys, setFailedPhotoKeys] = useState<Record<string, boolean>>({});
+  const markPhotoFailed = (key: string) =>
+    setFailedPhotoKeys((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
   const t = UI_TRANSLATIONS[language] || UI_TRANSLATIONS.id;
   const useLocalizedDefaultHero = language !== 'id';
   const heroTaglineText =
@@ -150,7 +155,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
       {siteSettings.announcement.trim() && (
         <div
           id="site-announcement-banner"
-          className="px-5 py-3 rounded-2xl bg-[#0b1a38]/90 border border-sky-400/25 text-center text-xs sm:text-sm font-medium text-sky-100 tracking-wide backdrop-blur-md"
+          className="px-5 py-3 rounded-2xl bg-[#042420]/90 border border-amber-400/30 text-center text-xs sm:text-sm font-medium text-emerald-50 tracking-wide backdrop-blur-md"
         >
           {siteSettings.announcement}
         </div>
@@ -163,17 +168,16 @@ export const LandingView: React.FC<LandingViewProps> = ({
           style={{ '--stagger': 0 } as React.CSSProperties}
         >
           <div className="space-y-4">
-            <p className="text-xs font-semibold text-emerald-300 tracking-wide uppercase flex flex-wrap items-center gap-1.5">
-              <span className="text-amber-300" aria-hidden="true">۞</span>
+            <p className="text-xs font-semibold text-emerald-300 flex flex-wrap items-center gap-1.5">
               <span>{heroTaglineText}</span>
               <span className="mx-1 text-emerald-500/60">·</span>
-              <span className="font-hud text-[11px] text-amber-300 normal-case">
+              <span className="font-hud text-[11px] text-amber-300">
                 hafizeducation.my.id
               </span>
             </p>
 
             <h1 className="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.06] text-balance">
-              <span className="text-gold-gradient anim-shimmer-gold">{heroTitleText}</span>
+              <span className="text-gold-gradient">{heroTitleText}</span>
             </h1>
 
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
@@ -182,8 +186,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
 
           {/* Architectural 3-Step Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-amber-400/20 py-4">
-            <div className="space-y-1 anim-stagger-item" style={{ '--stagger': 1 } as React.CSSProperties}>
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-emerald-400/20 border-y border-amber-400/20 py-4">
+            <div className="space-y-1 pb-3 sm:pb-0 sm:pr-4 anim-stagger-item" style={{ '--stagger': 1 } as React.CSSProperties}>
               <p className="font-hud text-[11px] font-semibold text-emerald-300 tabular-nums">01.</p>
               <p className="font-display text-xs sm:text-sm font-bold text-white">
                 {t.heroStep1Title}
@@ -193,7 +197,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </p>
             </div>
             <div
-              className="space-y-1 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-emerald-400/20 sm:pl-4 anim-stagger-item"
+              className="space-y-1 py-3 sm:py-0 sm:px-4 anim-stagger-item"
               style={{ '--stagger': 2 } as React.CSSProperties}
             >
               <p className="font-hud text-[11px] font-semibold text-teal-300 tabular-nums">02.</p>
@@ -205,7 +209,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </p>
             </div>
             <div
-              className="space-y-1 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-emerald-400/20 sm:pl-4 anim-stagger-item"
+              className="space-y-1 pt-3 sm:pt-0 sm:pl-4 anim-stagger-item"
               style={{ '--stagger': 3 } as React.CSSProperties}
             >
               <p className="font-hud text-[11px] font-semibold text-amber-300 tabular-nums">03.</p>
@@ -279,8 +283,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
               e.preventDefault();
               onJoinRoom();
             }}
-            className="hero-glow-card holo-top-beam p-6 sm:p-7 rounded-3xl space-y-5"
+            className="hero-glow-card holo-top-beam relative p-6 sm:p-7 rounded-3xl space-y-5"
           >
+            <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t-2 border-l-2 border-amber-400/45 rounded-tl-md" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t-2 border-r-2 border-amber-400/45 rounded-tr-md" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 border-b-2 border-l-2 border-amber-400/45 rounded-bl-md" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 border-b-2 border-r-2 border-amber-400/45 rounded-br-md" />
+
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
@@ -291,7 +300,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <button
                 type="button"
                 onClick={onPreviewLobbyDemo}
-                className="text-xs font-semibold text-sky-300 hover:text-amber-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition"
+                className="text-xs font-semibold text-emerald-300 hover:text-amber-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition"
               >
                 <span>{t.quizLobbyLabel}</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -299,18 +308,20 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
 
             {/* Unified Account Bar: Google Sign-In/Register + Non-Google Nama & Sandi */}
-            <div className="p-4 rounded-2xl bg-[#09162e]/85 border border-sky-400/20 space-y-3">
+            <div className="py-4 border-y border-emerald-400/15 space-y-3">
               {userEmail ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 text-xs min-w-0">
-                    {participantPhotoUrl ? (
+                    {participantPhotoUrl && !failedPhotoKeys[`me:${participantPhotoUrl}`] ? (
                       <img
                         src={participantPhotoUrl}
                         alt={playerName || 'Foto peserta'}
-                        className="w-11 h-11 rounded-xl object-cover border border-amber-300/60 shrink-0 bg-[#071124]"
+                        referrerPolicy="no-referrer"
+                        onError={() => markPhotoFailed(`me:${participantPhotoUrl}`)}
+                        className="w-11 h-11 rounded-xl object-cover border border-amber-300/60 shrink-0 bg-[#031a17]"
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center shrink-0 text-sky-100 font-bold">
+                      <div className="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center shrink-0 text-emerald-100 font-bold">
                         {(playerName || userEmail || 'P').slice(0, 1).toUpperCase()}
                       </div>
                     )}
@@ -328,7 +339,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         {participantSchool ? ` · ${participantSchool}` : ''}
                       </p>
                       {participantTargetCampus && (
-                        <p className="text-[11px] text-sky-200/80 truncate">
+                        <p className="text-[11px] text-emerald-200/80 truncate">
                           Target: {participantTargetCampus}
                         </p>
                       )}
@@ -340,7 +351,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         type="button"
                         id="btn-landing-edit-profile-db"
                         onClick={() => onOpenParticipantAuth('profile')}
-                        className="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-100 font-semibold text-xs whitespace-nowrap transition"
+                        className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-50 font-semibold text-xs whitespace-nowrap transition"
                       >
                         Profil &amp; Foto
                       </button>
@@ -373,7 +384,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         type="button"
                         id="btn-landing-google-signin"
                         onClick={() => void onParticipantLogin()}
-                        className="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-slate-900 font-bold text-xs whitespace-nowrap transition inline-flex items-center justify-center gap-2 shadow-sm shrink-0"
+                        className="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-900 font-bold text-xs whitespace-nowrap transition inline-flex items-center justify-center gap-2 shadow-sm shrink-0"
                       >
                         <GoogleGIcon className="w-3.5 h-3.5" />
                         <span>{t.googleSignInLabel}</span>
@@ -382,14 +393,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   </div>
 
                   {onOpenParticipantAuth && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-sky-400/15">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-emerald-400/15">
                       <span className="text-[11px] text-slate-300">{t.noGoogleLabel}</span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           id="btn-landing-register"
                           onClick={() => onOpenParticipantAuth('register')}
-                          className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-100 font-semibold text-xs whitespace-nowrap transition"
+                          className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-50 font-semibold text-xs whitespace-nowrap transition"
                         >
                           {t.createAccountLabel}
                         </button>
@@ -412,7 +423,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div>
                 <label
                   htmlFor="input-player-name"
-                  className="block text-xs font-semibold text-sky-200 mb-2"
+                  className="block text-xs font-semibold text-emerald-200 mb-2"
                 >
                   {t.playerNameLabel}
                 </label>
@@ -423,13 +434,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   value={playerName}
                   onChange={(e) => onPlayerNameChange(e.target.value)}
                   placeholder={t.playerNamePlaceholder}
-                  className="w-full px-4 py-3.5 rounded-2xl bg-[#071124]/90 border border-sky-400/20 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/25 outline-none text-white text-sm font-medium placeholder:text-slate-400 transition"
+                  className="w-full px-4 py-3.5 rounded-2xl bg-[#031a17]/90 border border-emerald-400/25 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/25 outline-none text-white text-sm font-medium placeholder:text-slate-400 transition"
                 />
               </div>
               <div>
                 <label
                   htmlFor="input-room-code"
-                  className="block text-xs font-semibold text-sky-200 mb-2"
+                  className="block text-xs font-semibold text-emerald-200 mb-2"
                 >
                   {t.roomCodeLabel}
                 </label>
@@ -441,7 +452,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   value={roomCodeInput}
                   onChange={(e) => onRoomCodeChange(e.target.value.toUpperCase())}
                   placeholder={t.roomCodePlaceholder}
-                  className="w-full px-4 py-3.5 rounded-2xl bg-[#071124]/90 border border-sky-400/20 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 outline-none text-amber-200 text-sm font-hud font-bold uppercase tracking-widest placeholder:font-sans placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-normal transition"
+                  className="w-full px-4 py-3.5 rounded-2xl bg-[#031a17]/90 border border-emerald-400/25 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 outline-none text-amber-200 text-sm font-hud font-bold uppercase tracking-widest placeholder:font-sans placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-normal transition"
                 />
               </div>
             </div>
@@ -457,9 +468,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenTutorial}
-                className="py-3.5 px-4 rounded-2xl bg-sky-500/12 hover:bg-sky-500/22 border border-sky-400/25 text-sky-100 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap"
+                className="py-3.5 px-4 rounded-2xl bg-emerald-500/12 hover:bg-emerald-500/22 border border-emerald-400/25 text-emerald-50 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap"
               >
-                <HelpCircle className="w-4 h-4 text-sky-300" aria-hidden="true" />
+                <HelpCircle className="w-4 h-4 text-emerald-300" aria-hidden="true" />
                 <span>{t.howToPlayLabel}</span>
               </button>
               {onOpenWebSettings && (
@@ -467,9 +478,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   type="button"
                   id="btn-landing-web-settings"
                   onClick={onOpenWebSettings}
-                  className="py-3.5 px-4 rounded-2xl bg-sky-500/12 hover:bg-sky-500/22 border border-sky-400/25 text-sky-100 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap"
+                  className="py-3.5 px-4 rounded-2xl bg-emerald-500/12 hover:bg-emerald-500/22 border border-emerald-400/25 text-emerald-50 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap"
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-sky-300" aria-hidden="true" />
+                  <SlidersHorizontal className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   <span>{t.navSettings}</span>
                 </button>
               )}
@@ -479,12 +490,12 @@ export const LandingView: React.FC<LandingViewProps> = ({
           {/* Personal Quiz & Certificate History */}
           {userEmail && userHistory.length > 0 && (
             <div className="glass-card p-5 sm:p-6 rounded-3xl space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-400/15 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-400/15 pb-3">
                 <div>
                   <h3 className="font-display text-base font-bold text-white">
                     Riwayat Nilai &amp; Sertifikat Saya ({userHistory.length})
                   </h3>
-                  <span className="text-[11px] text-sky-200/80 truncate block max-w-[240px]">
+                  <span className="text-[11px] text-emerald-200/80 truncate block max-w-[240px]">
                     {userEmail}
                   </span>
                 </div>
@@ -499,16 +510,16 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   </button>
                 )}
               </div>
-              <div className="space-y-2.5 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+              <div className="divide-y divide-emerald-400/15 max-h-60 overflow-y-auto custom-scrollbar pr-1">
                 {userHistory.map((rec) => (
                   <div
                     key={rec.id}
-                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 px-4 py-3 rounded-xl bg-[#09162e]/80 border border-sky-400/15 text-xs"
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 py-3 text-xs"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-white truncate">{rec.quizTitle}</p>
                       <p className="text-[11px] text-slate-300 tabular-nums mt-0.5">
-                        Room <span className="font-mono text-sky-300 font-semibold">{rec.roomCode}</span> · Nilai{' '}
+                        Room <span className="font-mono text-emerald-300 font-semibold">{rec.roomCode}</span> · Nilai{' '}
                         <strong className="text-emerald-300">{rec.grade}</strong> · Poin{' '}
                         <strong className="text-amber-300">{rec.points}</strong>
                       </p>
@@ -517,7 +528,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onDownloadCertificate(rec)}
-                        className="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-100 font-semibold text-xs whitespace-nowrap transition inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-50 font-semibold text-xs whitespace-nowrap transition inline-flex items-center gap-1.5"
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Sertifikat</span>
@@ -542,6 +553,58 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
       </div>
 
+      <div className="islamic-section-divider" aria-hidden="true" />
+
+      {/* Signature Academy Atrium Editorial Showcase Banner */}
+      <div className="atelier-banner-shell relative rounded-3xl overflow-hidden border border-amber-400/25 shadow-2xl">
+        <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 z-20 w-4 h-4 border-t-2 border-l-2 border-amber-400/65 rounded-tl-md" />
+        <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 z-20 w-4 h-4 border-t-2 border-r-2 border-amber-400/65 rounded-tr-md" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 z-20 w-4 h-4 border-b-2 border-l-2 border-amber-400/65 rounded-bl-md" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 z-20 w-4 h-4 border-b-2 border-r-2 border-amber-400/65 rounded-br-md" />
+
+        {!heroImgError ? (
+          <img
+            src={heroAtriumImg}
+            alt="Atrium Akademi Digital Hafiz Education dengan arsitektur lengkung zamrud dan kuningan keemasan"
+            referrerPolicy="no-referrer"
+            onError={() => setHeroImgError(true)}
+            className="w-full h-52 sm:h-64 lg:h-72 object-cover object-center"
+          />
+        ) : (
+          <div
+            role="img"
+            aria-label="Atrium Akademi Digital Hafiz Education"
+            className="w-full h-52 sm:h-64 lg:h-72 bg-gradient-to-br from-[#032622] via-[#063e37] to-[#1a2e22] flex items-center justify-center"
+          >
+            <Landmark className="w-12 h-12 text-amber-300/70" aria-hidden="true" />
+          </div>
+        )}
+        <div
+          aria-hidden="true"
+          className="atelier-banner-scrim pointer-events-none absolute inset-0"
+        />
+        <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1 max-w-2xl">
+            <p className="atelier-banner-kicker text-[11px] sm:text-xs font-semibold">
+              Akademi Digital Hafiz Education · MAN Insan Cendekia Jambi
+            </p>
+            <h2 className="atelier-banner-caption font-display text-lg sm:text-2xl font-bold leading-snug text-balance">
+              Zamrud &amp; Emas Atelier — Ekosistem UTBK, Kedinasan &amp; Kuis Cendekia
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenPortals('tryout-utbk')}
+            className="btn-gold px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 self-start sm:self-auto"
+          >
+            <span>Jelajahi Portal</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div className="islamic-section-divider" aria-hidden="true" />
+
       {/* Structured Bimbingan Belajar Course Hub */}
       <BimbelCourseHub
         playerName={playerName}
@@ -557,18 +620,20 @@ export const LandingView: React.FC<LandingViewProps> = ({
         onPreviewLobbyDemo={onPreviewLobbyDemo}
       />
 
+      <div className="islamic-section-divider" aria-hidden="true" />
+
       {/* Galeri Peserta Terdaftar — Menampilkan Foto Profil Peserta dari Database Peserta */}
       <section
         id="participant-photo-gallery"
         className="hero-glow-card holo-top-beam rounded-3xl p-6 sm:p-8 space-y-5"
       >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-sky-400/15 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-emerald-400/15 pb-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-sky-300 tracking-wide inline-flex items-center gap-1.5 uppercase">
-              <Users className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
+            <p className="text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
               <span>Komunitas Pelajar · Database Peserta Resmi</span>
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white text-balance">
               Galeri Profil Peserta Terdaftar ({publicDirectory.length})
             </h2>
             <p className="text-xs text-slate-300">
@@ -580,7 +645,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               type="button"
               id="btn-gallery-manage-profile"
               onClick={() => onOpenParticipantAuth(userEmail ? 'profile' : 'register')}
-              className="px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-xs font-semibold text-sky-100 whitespace-nowrap shrink-0 transition"
+              className="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-semibold text-emerald-50 whitespace-nowrap shrink-0 transition"
             >
               {userEmail ? 'Lihat / Edit Foto Profil Saya' : 'Daftar & Pasang Foto Profil'}
             </button>
@@ -588,8 +653,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
 
         {publicDirectory.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-[#09162e]/70 border border-sky-400/15 text-center space-y-2">
-            <p className="text-sm font-semibold text-sky-100">
+          <div className="p-6 rounded-2xl bg-[#031a17]/80 border border-emerald-400/15 text-center space-y-2">
+            <p className="text-sm font-semibold text-emerald-100">
               Belum ada peserta terdaftar di galeri saat ini.
             </p>
             <p className="text-xs text-slate-300">
@@ -615,14 +680,16 @@ export const LandingView: React.FC<LandingViewProps> = ({
                       : 'bg-[#042421]/85 border-emerald-400/20 hover:border-amber-400/45'
                   }`}
                 >
-                  {person.photoUrl ? (
+                  {person.photoUrl && !failedPhotoKeys[`${person.uid}:${person.photoUrl}`] ? (
                     <img
                       src={person.photoUrl}
                       alt={`Foto ${person.displayName}`}
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-sky-400/45 bg-[#071124] shrink-0"
+                      referrerPolicy="no-referrer"
+                      onError={() => markPhotoFailed(`${person.uid}:${person.photoUrl}`)}
+                      className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-400/45 bg-[#031a17] shrink-0"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500/25 to-teal-500/25 border border-sky-400/30 flex items-center justify-center font-display text-lg font-bold text-sky-100 shrink-0">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-amber-500/20 border border-emerald-400/30 flex items-center justify-center font-display text-lg font-bold text-emerald-100 shrink-0">
                       {(person.displayName || 'P').slice(0, 2).toUpperCase()}
                     </div>
                   )}
@@ -630,7 +697,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     <p className="text-xs font-bold text-white truncate">
                       {person.displayName}
                     </p>
-                    <p className="text-[10px] text-sky-200/80 truncate">
+                    <p className="text-[10px] text-emerald-200/80 truncate">
                       {person.school || person.targetCampus || 'Peserta Hafiz Education'}
                     </p>
                   </div>
@@ -641,6 +708,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
         )}
       </section>
 
+      <div className="islamic-section-divider" aria-hidden="true" />
+
       {/* Cosmic Study Station: Pomodoro Focus Timer, Ambient Space Sound & Astronaut Rank */}
       <CosmicStudyStation
         userHistory={userHistory}
@@ -648,35 +717,46 @@ export const LandingView: React.FC<LandingViewProps> = ({
         onOpenWardrobe={onOpenWardrobe}
       />
 
+      <div className="islamic-section-divider" aria-hidden="true" />
+
       {/* Interactive Study Playground: Speed Math, 3D Flashcards & Exam Countdown/Notes */}
       <CosmicPlaygroundHub />
+
+      <div className="islamic-section-divider" aria-hidden="true" />
 
       {/* Aesthetic Bimbel Studio: Interactive Formula Lab & 28-Day Study Consistency Tracker */}
       <AestheticStudyStudio userHistory={userHistory} />
 
+      <div className="islamic-section-divider" aria-hidden="true" />
+
       {/* About Web & Founder Hafiz Education Section */}
       <div id="about-hafiz-education" className="pt-2 scroll-mt-24">
-        <div className="hero-glow-card holo-top-beam rounded-3xl p-6 sm:p-10">
+        <div className="hero-glow-card holo-top-beam relative rounded-3xl p-6 sm:p-10">
+          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 w-4 h-4 border-t-2 border-l-2 border-amber-400/45 rounded-tl-md" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 right-3.5 w-4 h-4 border-t-2 border-r-2 border-amber-400/45 rounded-tr-md" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 border-amber-400/45 rounded-bl-md" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 border-amber-400/45 rounded-br-md" />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Founder Portrait & Credentials */}
-            <div className="lg:col-span-4 flex flex-col items-center text-center space-y-5 lg:border-r lg:border-sky-400/15 lg:pr-8">
+            <div className="lg:col-span-4 flex flex-col items-center text-center space-y-5 lg:border-r lg:border-emerald-400/15 lg:pr-8">
               <div className="relative">
-                <span aria-hidden="true" className="pointer-events-none absolute -top-2 -left-2 w-4 h-4 border-t border-l border-sky-400/60 rounded-tl-lg" />
+                <span aria-hidden="true" className="pointer-events-none absolute -top-2 -left-2 w-4 h-4 border-t border-l border-emerald-400/60 rounded-tl-lg" />
                 <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -right-2 w-4 h-4 border-b border-r border-amber-400/60 rounded-br-lg" />
-                <div className="w-40 h-48 sm:w-44 sm:h-56 rounded-2xl p-[1.5px] bg-gradient-to-br from-amber-300/80 via-sky-400/70 to-teal-400/70 shadow-2xl overflow-hidden relative">
+                <div className="w-40 h-48 sm:w-44 sm:h-56 rounded-2xl p-[1.5px] bg-gradient-to-br from-amber-300/80 via-emerald-400/70 to-teal-400/70 shadow-2xl overflow-hidden relative">
                   <img
                     src={siteSettings.founderPhoto || '/assets/hafiz-logo.png'}
                     alt="Foto Founder Hafiz Education — M. Hafiz Azzikri"
+                    referrerPolicy="no-referrer"
                     className={`w-full h-full rounded-[14px] bg-[#021d1c] ${
                       siteSettings.founderPhoto ? 'object-cover object-top' : 'object-contain p-1.5'
                     }`}
                   />
-                  <div aria-hidden="true" className="holo-scanline" />
                 </div>
               </div>
 
               {isAdmin && onUploadFounderPhoto && (
-                <label className="cursor-pointer px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-xs font-semibold text-sky-100 transition">
+                <label className="cursor-pointer px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-semibold text-emerald-50 transition">
                   <span>{siteSettings.founderPhoto ? 'Ganti Foto Founder' : 'Upload Foto Founder'}</span>
                   <input
                     type="file"
@@ -691,7 +771,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               )}
 
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-sky-300 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-emerald-300">
                   Pendiri Hafiz Education
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-gold-gradient">
@@ -702,7 +782,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </p>
               </div>
 
-              <div className="w-full max-w-xs border-t border-sky-400/15 pt-4 space-y-2.5 text-xs text-slate-300">
+              <div className="w-full max-w-xs border-t border-emerald-400/15 pt-4 space-y-2.5 text-xs text-slate-300">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-400">Nama Lengkap</span>
                   <span className="font-semibold text-white">M. Hafiz Azzikri</span>
@@ -737,7 +817,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {/* Official About Platform, Visi & Misi */}
             <div className="lg:col-span-8 space-y-6">
               <div className="space-y-2.5">
-                <p className="text-xs font-semibold text-sky-300 tracking-wide uppercase">
+                <p className="text-xs font-semibold text-emerald-300 tracking-wide">
                   Tentang Hafiz Education
                 </p>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-snug text-balance">
@@ -748,7 +828,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   dan ruang berbagi wawasan belajar yang digagas oleh{' '}
                   <strong className="text-amber-200">M. Hafiz Azzikri</strong> (lahir di Jambi, 01
                   Juni 2009), seorang pelajar{' '}
-                  <strong className="text-sky-200">MAN Insan Cendekia Jambi</strong>. Website ini
+                  <strong className="text-emerald-200">MAN Insan Cendekia Jambi</strong>. Website ini
                   hadir sebagai teman belajar bagi pelajar dan generasi muda untuk menemukan materi
                   pembelajaran yang terstruktur, tips strategi akademik, serta inspirasi pengembangan
                   diri agar proses belajar terasa lebih terarah, relevan, dan menyenangkan.
@@ -756,8 +836,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
 
               {/* Visi */}
-              <div className="p-5 rounded-2xl bg-[#09162e]/80 border border-sky-400/20 space-y-1.5">
-                <h3 className="font-display text-lg font-bold text-sky-200">Visi</h3>
+              <div className="pt-4 border-t border-emerald-400/15 space-y-1.5">
+                <h3 className="font-display text-lg font-bold text-emerald-200">Visi</h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
                   Menjadi ruang edukasi digital yang inspiratif, mudah diakses, dan berdampak positif
                   dalam membantu pelajar menumbuhkan semangat belajar, berpikir kritis, serta meraih
@@ -766,26 +846,26 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
 
               {/* Misi */}
-              <div className="space-y-3">
+              <div className="pt-4 border-t border-emerald-400/15 space-y-3">
                 <h3 className="font-display text-lg font-bold text-amber-200">Misi</h3>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-300">
-                  <li className="p-4 rounded-2xl bg-[#09162e]/75 border border-sky-400/15 leading-relaxed">
-                    <span className="font-hud font-bold text-sky-400 mr-1.5">01.</span>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-300">
+                  <li className="pt-2.5 border-t border-emerald-400/15 leading-relaxed">
+                    <span className="font-hud font-bold text-emerald-300 tabular-nums mr-1.5">01.</span>
                     Menyajikan materi pembelajaran, ringkasan konsep, dan tips belajar yang sistematis
                     serta mudah dipahami.
                   </li>
-                  <li className="p-4 rounded-2xl bg-[#09162e]/75 border border-teal-400/15 leading-relaxed">
-                    <span className="font-hud font-bold text-teal-300 mr-1.5">02.</span>
+                  <li className="pt-2.5 border-t border-emerald-400/15 leading-relaxed">
+                    <span className="font-hud font-bold text-teal-300 tabular-nums mr-1.5">02.</span>
                     Mendorong kebiasaan belajar mandiri, disiplin, dan rasa ingin tahu yang
                     berkelanjutan di kalangan pelajar.
                   </li>
-                  <li className="p-4 rounded-2xl bg-[#09162e]/75 border border-amber-400/15 leading-relaxed">
-                    <span className="font-hud font-bold text-amber-300 mr-1.5">03.</span>
+                  <li className="pt-2.5 border-t border-emerald-400/15 leading-relaxed">
+                    <span className="font-hud font-bold text-amber-300 tabular-nums mr-1.5">03.</span>
                     Membagikan wawasan persiapan studi lanjut, manajemen waktu, dan pengembangan
                     potensi diri.
                   </li>
-                  <li className="p-4 rounded-2xl bg-[#09162e]/75 border border-emerald-400/15 leading-relaxed">
-                    <span className="font-hud font-bold text-emerald-300 mr-1.5">04.</span>
+                  <li className="pt-2.5 border-t border-emerald-400/15 leading-relaxed">
+                    <span className="font-hud font-bold text-emerald-300 tabular-nums mr-1.5">04.</span>
                     Membangun komunitas belajar yang suportif, inklusif, dan saling menginspirasi
                     antar pelajar.
                   </li>

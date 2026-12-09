@@ -15,12 +15,16 @@ import {
   ShieldAlert,
   ShieldCheck,
   Trophy,
+  Volume2,
+  VolumeX,
   X,
   XCircle,
   Zap,
   ZoomIn,
 } from 'lucide-react';
 import type { LeaderboardEntry, QuizQuestion } from '../types/quiz';
+import type { UserWebLanguage } from '../utils/webSettings';
+import { formatQuestionForSpeech, getSpeechLocale } from '../utils/quizSpeech';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
@@ -42,6 +46,7 @@ interface QuizViewProps {
   powerup5050Used: boolean;
   hiddenChoiceIndices: number[];
   selectedChoice: number | null;
+  language?: UserWebLanguage;
   onSelectChoice: (idx: number) => void;
   onUse5050: () => void;
   onJumpToQuestion: (index: number) => void;
@@ -67,6 +72,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   powerup5050Used,
   hiddenChoiceIndices,
   selectedChoice,
+  language = 'id',
   onSelectChoice,
   onUse5050,
   onJumpToQuestion,
@@ -79,6 +85,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const [zoomOpen, setZoomOpen] = useState(false);
   const [showLiveBoard, setShowLiveBoard] = useState(false);
   const [showQuestionNavigator, setShowQuestionNavigator] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [navigatorFilter, setNavigatorFilter] = useState<
     'all' | 'unanswered' | 'flagged' | 'answered'
   >('all');
@@ -220,6 +227,64 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const pct = Math.round((answeredCount / Math.max(1, totalQuestions)) * 100);
   const isLast = questionIndex + 1 >= totalQuestions;
   const isCurrentFlagged = flaggedIndices.includes(questionIndex);
+  const speechSupported =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance === 'function';
+
+  const stopSpeech = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore speech cancel errors
+      }
+    }
+    setIsSpeaking(false);
+  };
+
+  useEffect(() => {
+    stopSpeech();
+    return () => {
+      stopSpeech();
+    };
+  }, [questionIndex]);
+
+  const handleToggleReadQuestion = () => {
+    if (!speechSupported) return;
+    if (isSpeaking) {
+      stopSpeech();
+      return;
+    }
+
+    const spokenText = formatQuestionForSpeech(question.question, question.choices, {
+      language,
+      includeChoices: true,
+      questionNumber: questionIndex + 1,
+    });
+    if (!spokenText) return;
+
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new window.SpeechSynthesisUtterance(spokenText);
+      const locale = getSpeechLocale(language);
+      utterance.lang = locale;
+      utterance.rate = 0.96;
+      const voices = window.speechSynthesis.getVoices();
+      const matchedVoice =
+        voices.find((v) => v.lang.toLowerCase() === locale.toLowerCase()) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(locale.slice(0, 2).toLowerCase()));
+      if (matchedVoice) {
+        utterance.voice = matchedVoice;
+      }
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
+      setIsSpeaking(true);
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setIsSpeaking(false);
+    }
+  };
 
   // Clean keyboard navigation & answer selection (A-E / 1-5, Left/Right arrows)
   useEffect(() => {
@@ -760,18 +825,45 @@ export const QuizView: React.FC<QuizViewProps> = ({
           </div>
         )}
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-amber-300 tabular-nums">
               Pertanyaan No. {questionIndex + 1}
             </span>
-            <span className="hidden sm:inline text-[11px] text-slate-400">
-              Pintasan: {question.choices[4]?.trim() ? 'A–E / 1–5' : 'A–D / 1–4'} untuk memilih · Panah kiri/kanan untuk navigasi
-            </span>
+            <div className="flex items-center gap-2.5">
+              <span className="hidden sm:inline text-[11px] text-slate-400">
+                Pintasan: {question.choices[4]?.trim() ? 'A–E / 1–5' : 'A–D / 1–4'} · Panah kiri/kanan
+              </span>
+              {speechSupported && (
+                <button
+                  type="button"
+                  id="btn-read-question-tts"
+                  onClick={handleToggleReadQuestion}
+                  aria-pressed={isSpeaking}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition whitespace-nowrap ${
+                    isSpeaking
+                      ? 'bg-amber-400 border-amber-300 text-[#03201d] font-bold shadow-sm'
+                      : 'bg-emerald-500/12 hover:bg-emerald-500/22 border-emerald-400/30 text-emerald-200'
+                  }`}
+                >
+                  {isSpeaking ? (
+                    <>
+                      <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Hentikan Suara</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Bacakan Soal</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
           <h2
             id="quiz-question-text"
-            className="font-display text-lg sm:text-2xl font-bold text-white leading-snug whitespace-pre-line"
+            className="font-display text-lg sm:text-2xl font-bold text-white leading-snug whitespace-pre-line text-balance"
           >
             {question.question}
           </h2>

@@ -634,6 +634,41 @@ async function startServer() {
     return '';
   }
 
+  async function isAuthorizedFirebaseAdminBearer(req: express.Request): Promise<boolean> {
+    const authHeader = String(req.headers.authorization || '').trim();
+    if (!authHeader.startsWith('Bearer ')) return false;
+    const idToken = authHeader.slice(7).trim();
+    const apiKey = getFirebaseWebApiKey();
+    if (!idToken || idToken.length < 20 || !apiKey) return false;
+    try {
+      const lookupRes = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        }
+      );
+      if (!lookupRes.ok) return false;
+      const lookupJson = (await lookupRes.json()) as {
+        users?: Array<{ email?: string; emailVerified?: boolean; localId?: string }>;
+      };
+      const matched = lookupJson.users?.[0];
+      return Boolean(
+        matched &&
+          matched.emailVerified &&
+          String(matched.email || '').toLowerCase() === ADMIN_EMAIL
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  async function isAuthorizedAnyAdminRequest(req: express.Request): Promise<boolean> {
+    if (isAuthorizedAdminRequest(req)) return true;
+    return isAuthorizedFirebaseAdminBearer(req);
+  }
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'hafiz-education-server' });
   });
@@ -1410,9 +1445,13 @@ async function startServer() {
     });
   });
 
-  app.post('/api/room-status/:roomCode', (req, res) => {
-    if (!isTrustedSameOriginBrowserRequest(req) || !isAuthorizedAdminRequest(req)) {
-      res.status(403).json({ ok: false, error: 'Hanya Admin yang dapat memulai atau menghentikan kuis.' });
+  app.post('/api/room-status/:roomCode', async (req, res) => {
+    const isAdmin =
+      isTrustedSameOriginBrowserRequest(req) && (await isAuthorizedAnyAdminRequest(req));
+    if (!isAdmin) {
+      res
+        .status(403)
+        .json({ ok: false, error: 'Hanya Admin terverifikasi yang dapat memulai atau menghentikan kuis.' });
       return;
     }
     const cleanCode = String(req.params.roomCode || '')
@@ -1430,6 +1469,60 @@ async function startServer() {
     map[cleanCode] = { status: cleanStatus, updatedAt };
     writeRoomStatusMap(map);
     res.json({ ok: true, roomCode: cleanCode, status: cleanStatus, updatedAt });
+  });
+
+  // Admin-exclusive live lobby overview: inspect active waiting players & room lock states
+  app.get('/api/admin/lobby-overview', async (req, res) => {
+    const isAdmin =
+      isTrustedSameOriginBrowserRequest(req) && (await isAuthorizedAnyAdminRequest(req));
+    if (!isAdmin) {
+      res
+        .status(403)
+        .json({ ok: false, error: 'Hanya Admin terverifikasi yang dapat memantau kontrol lobi.' });
+      return;
+    }
+    const now = Date.now();
+    const statusMap = readRoomStatusMap();
+    const allCodes = new Set<string>([
+      ...Object.keys(statusMap),
+      ...Array.from(liveLobbyPlayersByRoom.keys()),
+    ]);
+    const lobbies = Array.from(allCodes)
+      .sort()
+      .map((roomCode) => {
+        const roomMap = liveLobbyPlayersByRoom.get(roomCode);
+        const activePlayers: Array<{
+          id: string;
+          name: string;
+          avatar: StoredParticipantRecord['avatar'];
+          avatarLabel: string;
+          photoUrl?: string;
+        }> = [];
+        if (roomMap) {
+          for (const [pid, entry] of roomMap.entries()) {
+            if (now - entry.lastSeen > 90_000) {
+              roomMap.delete(pid);
+            } else {
+              activePlayers.push({
+                id: entry.id,
+                name: entry.name,
+                avatar: entry.avatar,
+                avatarLabel: entry.avatarLabel,
+                ...(entry.photoUrl ? { photoUrl: entry.photoUrl } : {}),
+              });
+            }
+          }
+        }
+        const st = statusMap[roomCode];
+        return {
+          roomCode,
+          status: st?.status === 'started' ? ('started' as const) : ('waiting' as const),
+          updatedAt: st?.updatedAt || null,
+          playerCount: activePlayers.length,
+          players: activePlayers,
+        };
+      });
+    res.json({ ok: true, lobbies });
   });
 
   app.get('/api/lobby/:roomCode/players', (req, res) => {

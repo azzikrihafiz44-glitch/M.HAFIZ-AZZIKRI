@@ -18,7 +18,6 @@ import {
   USER_WEB_LANGUAGES,
   type UserWebLanguage,
 } from '../utils/webSettings';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   brandName?: string;
@@ -132,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
               currentView === 'landing'
                 ? 'text-amber-300 border-amber-400 font-semibold'
-                : 'border-transparent hover:text-sky-200 hover:border-sky-400/60'
+                : 'border-transparent hover:text-emerald-200 hover:border-emerald-400/60'
             }`}
           >
             {t.navHome}
@@ -144,7 +143,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
               currentView === 'portals'
                 ? 'text-amber-300 border-amber-400 font-semibold'
-                : 'border-transparent hover:text-sky-200 hover:border-sky-400/60'
+                : 'border-transparent hover:text-emerald-200 hover:border-emerald-400/60'
             }`}
           >
             {t.navPortal}
@@ -156,7 +155,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
               currentView === 'campus-analysis'
                 ? 'text-amber-300 border-amber-400 font-semibold'
-                : 'border-transparent hover:text-sky-200 hover:border-sky-400/60'
+                : 'border-transparent hover:text-emerald-200 hover:border-emerald-400/60'
             }`}
           >
             {t.navCampus}
@@ -173,7 +172,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             id="btn-nav-live-teaching"
             onClick={() => onOpenPortals('live-teaching')}
-            className="inline-flex items-center gap-1.5 border-b-2 border-transparent hover:text-sky-200 hover:border-sky-400/60 py-1 transition-colors whitespace-nowrap shrink-0 text-sky-200 font-semibold"
+            className="inline-flex items-center gap-1.5 border-b-2 border-transparent hover:text-emerald-200 hover:border-emerald-400/60 py-1 transition-colors whitespace-nowrap shrink-0 text-emerald-200 font-semibold"
           >
             {liveCount > 0 ? (
               <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" aria-hidden="true" />
@@ -184,20 +183,6 @@ export const Header: React.FC<HeaderProps> = ({
               {t.navLiveTeaching}
               {liveCount > 0 ? ` (${liveCount})` : ''}
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenAbout}
-            className="hidden 2xl:inline-flex border-b-2 border-transparent hover:text-sky-200 hover:border-sky-400/60 py-1 transition-colors whitespace-nowrap shrink-0"
-          >
-            {t.navAbout}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenTutorial}
-            className="hidden 2xl:inline-flex border-b-2 border-transparent hover:text-sky-200 hover:border-sky-400/60 py-1 transition-colors whitespace-nowrap shrink-0"
-          >
-            {t.navGuide}
           </button>
           {showAdminTab && (
             <button
@@ -221,7 +206,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onOpenPortals('tryout-utbk')}
-            className="hidden sm:inline-flex md:hidden px-2.5 py-2 rounded-xl bg-sky-500/10 border border-sky-400/20 text-xs font-semibold text-sky-100 transition whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex md:hidden px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/20 text-xs font-semibold text-emerald-100 transition whitespace-nowrap shrink-0"
           >
             {t.navPortal}
           </button>
@@ -250,22 +235,13 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          <PWAInstallButton
-            variant="header"
-            language={language}
-            playStoreUrl={playStoreUrl}
-            appStoreUrl={appStoreUrl}
-            microsoftStoreUrl={microsoftStoreUrl}
-            microsoftStoreId={microsoftStoreId}
-          />
-
           {onOpenParticipantAuth && (
             <button
               type="button"
               id="btn-header-participant-auth"
               onClick={() => onOpenParticipantAuth(userEmail ? 'profile' : 'login')}
               title={userEmail ? `${t.navAuthProfile} (${userEmail})` : t.navAuthSignIn}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/12 hover:bg-sky-500/22 border border-sky-400/25 text-xs font-semibold text-sky-100 transition whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/22 border border-emerald-400/25 text-xs font-semibold text-emerald-100 transition whitespace-nowrap shrink-0"
             >
               {participantPhotoUrl ? (
                 <img
@@ -274,7 +250,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-4 h-4 rounded-full object-cover border border-amber-300/70"
                 />
               ) : (
-                <UserCircle2 className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+                <UserCircle2 className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
               )}
               <span>{userEmail ? t.navAuthProfile : t.navAuthSignIn}</span>
             </button>
@@ -291,7 +267,7 @@ export const Header: React.FC<HeaderProps> = ({
                 aria-haspopup="listbox"
                 aria-label={`${t.navLanguageLabel}: ${currentLangOption.nativeLabel}`}
                 title={`${t.navLanguageLabel}: ${currentLangOption.nativeLabel}`}
-                className="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/25 text-sky-100 transition whitespace-nowrap inline-flex items-center gap-1 text-xs font-bold"
+                className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/25 text-emerald-100 transition whitespace-nowrap inline-flex items-center gap-1 text-xs font-bold"
               >
                 <Globe className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
                 <span>{currentLangOption.shortCode}</span>
@@ -331,8 +307,8 @@ export const Header: React.FC<HeaderProps> = ({
                         }`}
                       >
                         <span className="flex items-center gap-2 min-w-0">
-                          <span className="text-sm leading-none" aria-hidden="true">
-                            {opt.flag}
+                          <span className="font-mono text-[10px] font-bold text-amber-300 shrink-0">
+                            {opt.shortCode}
                           </span>
                           <span className="truncate">{opt.nativeLabel}</span>
                           <span
@@ -362,9 +338,9 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenWebSettings}
             aria-label={t.navSettings}
             title={t.navSettings}
-            className="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/20 text-sky-200 transition whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/25 text-emerald-200 transition whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
             <span className="hidden 2xl:inline">{t.navSettings}</span>
           </button>
 
@@ -378,7 +354,7 @@ export const Header: React.FC<HeaderProps> = ({
               title={t.spotifyTitle}
               className={`p-2 rounded-xl border transition whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold ${
                 musicSidebarOpen
-                  ? 'bg-emerald-600 border-emerald-400/60 text-white shadow-lg shadow-emerald-500/25'
+                  ? 'bg-emerald-600 border-amber-300/60 text-white shadow-lg shadow-emerald-500/25'
                   : 'bg-emerald-500/12 hover:bg-emerald-500/22 border-emerald-400/30 text-emerald-300'
               }`}
             >
@@ -393,12 +369,12 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? t.themeLightLabel : t.themeDarkLabel}
             title={theme === 'dark' ? t.themeLightLabel : t.themeDarkLabel}
-            className="p-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/20 text-amber-300 transition whitespace-nowrap shrink-0 hidden md:inline-flex items-center justify-center"
+            className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/25 text-amber-300 transition whitespace-nowrap shrink-0 hidden md:inline-flex items-center justify-center"
           >
             {theme === 'dark' ? (
               <Sun className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-sky-700" aria-hidden="true" />
+              <Moon className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
             )}
           </button>
 

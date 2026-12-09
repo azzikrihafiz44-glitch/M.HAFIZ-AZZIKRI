@@ -134,7 +134,21 @@ interface AdminStudioViewProps {
     clearPhoto?: boolean;
   }) => Promise<void>;
   onRefreshParticipants?: () => Promise<void>;
+  onFetchLobbyOverview?: () => Promise<AdminLobbyOverviewEntry[]>;
   onNotify: (text: string, type?: 'info' | 'success' | 'warning' | 'error') => void;
+}
+
+export interface AdminLobbyOverviewEntry {
+  roomCode: string;
+  status: 'waiting' | 'started';
+  updatedAt: string | null;
+  playerCount: number;
+  players: Array<{
+    id: string;
+    name: string;
+    avatarLabel?: string;
+    photoUrl?: string;
+  }>;
 }
 
 function fileToBase64(file: File): Promise<string> {
@@ -244,6 +258,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
   canManageParticipantDb = false,
   onAdminUpsertParticipant,
   onRefreshParticipants,
+  onFetchLobbyOverview,
   onNotify,
 }) => {
   const [siteDraft, setSiteDraft] = useState<SiteSettings>(siteSettings);
@@ -258,6 +273,26 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
   });
   const [savingStoreConfig, setSavingStoreConfig] = useState(false);
   const [exportingStoreZip, setExportingStoreZip] = useState(false);
+  const [lobbyOverview, setLobbyOverview] = useState<AdminLobbyOverviewEntry[]>([]);
+  const [loadingLobbyOverview, setLoadingLobbyOverview] = useState(false);
+
+  const refreshLobbyOverview = React.useCallback(async () => {
+    if (!onFetchLobbyOverview) return;
+    setLoadingLobbyOverview(true);
+    try {
+      const items = await onFetchLobbyOverview();
+      setLobbyOverview(items);
+    } finally {
+      setLoadingLobbyOverview(false);
+    }
+  }, [onFetchLobbyOverview]);
+
+  useEffect(() => {
+    refreshLobbyOverview();
+    if (!onFetchLobbyOverview) return;
+    const timer = window.setInterval(refreshLobbyOverview, 5000);
+    return () => window.clearInterval(timer);
+  }, [onFetchLobbyOverview, refreshLobbyOverview]);
 
   useEffect(() => {
     setSiteDraft(siteSettings);
@@ -1524,6 +1559,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
         {/* Quick Section Jump Bar */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {[
+            { id: 'admin-quiz-start-control', label: '🎛️ Mulai Kuis Khusus Admin' },
             { id: 'studio-questions-editor', label: '📚 Editor & Paket Soal' },
             { id: 'admin-upload-material-section', label: '📘 Upload Materi & PPT' },
             { id: 'admin-live-zoom-section', label: '🎥 Live Zoom' },
@@ -1544,6 +1580,214 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Dedicated Admin-Only Quiz Start Control & Live Lobby Monitor */}
+      {(() => {
+        const lobbyByCode = new Map<string, AdminLobbyOverviewEntry>();
+        for (const item of lobbyOverview) {
+          lobbyByCode.set(item.roomCode, item);
+        }
+        const controlledRoomsMap = new Map<
+          string,
+          {
+            code: string;
+            title: string;
+            questionCount: number;
+            status: 'waiting' | 'started';
+            roomObj?: QuizRoom;
+            livePlayers: AdminLobbyOverviewEntry['players'];
+          }
+        >();
+
+        for (const r of uploadedRooms) {
+          if (r.questions.length === 0) continue;
+          const live = lobbyByCode.get(r.code);
+          controlledRoomsMap.set(r.code, {
+            code: r.code,
+            title: r.title,
+            questionCount: r.questions.length,
+            status: live ? live.status : r.status === 'started' ? 'started' : 'waiting',
+            roomObj: r,
+            livePlayers: live?.players || [],
+          });
+        }
+
+        if (studioCode && studioQuestions.length > 0 && !controlledRoomsMap.has(studioCode)) {
+          const live = lobbyByCode.get(studioCode);
+          controlledRoomsMap.set(studioCode, {
+            code: studioCode,
+            title: studioTitle || `Room ${studioCode}`,
+            questionCount: studioQuestions.length,
+            status: live ? live.status : studioRoomStatus,
+            roomObj: {
+              code: studioCode,
+              title: studioTitle || 'Kuis Hafiz Education',
+              questions: studioQuestions,
+              createdAt: new Date().toISOString(),
+              status: studioRoomStatus,
+            },
+            livePlayers: live?.players || [],
+          });
+        }
+
+        for (const live of lobbyOverview) {
+          if (!controlledRoomsMap.has(live.roomCode) && live.playerCount > 0) {
+            controlledRoomsMap.set(live.roomCode, {
+              code: live.roomCode,
+              title: `Lobi Aktif (${live.roomCode})`,
+              questionCount: 0,
+              status: live.status,
+              livePlayers: live.players,
+            });
+          }
+        }
+
+        const controlledRooms = Array.from(controlledRoomsMap.values());
+        const totalWaitingParticipants = controlledRooms.reduce(
+          (sum, r) => sum + r.livePlayers.length,
+          0
+        );
+
+        return (
+          <div
+            id="admin-quiz-start-control"
+            className="hero-glow-card holo-top-beam p-5 sm:p-6 rounded-3xl border border-amber-400/40 space-y-4"
+          >
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold">
+                    🔒 KHUSUS ADMIN · KENDALI MULAI KUIS
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-bold">
+                    ● {totalWaitingParticipants} Peserta Menunggu di Lobi Live
+                  </span>
+                </div>
+                <h3 className="font-display text-lg sm:text-xl font-extrabold text-white">
+                  Pusat Kendali Mulai Kuis &amp; Pantau Lobi Peserta
+                </h3>
+                <p className="text-xs text-slate-300">
+                  Seluruh peserta terkunci di ruang tunggu Lobi. Klik{' '}
+                  <strong className="text-amber-300">Mulai Kuis Sekarang</strong> di bawah untuk memicu hitungan mundur 10 detik bagi semua peserta di room tersebut.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="btn-refresh-admin-lobbies"
+                disabled={loadingLobbyOverview}
+                onClick={() => void refreshLobbyOverview()}
+                className="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-100 font-bold text-xs whitespace-nowrap shrink-0 transition disabled:opacity-60"
+              >
+                {loadingLobbyOverview ? '⏳ Memuat...' : '🔄 Segarkan Status Lobi'}
+              </button>
+            </div>
+
+            {controlledRooms.length === 0 ? (
+              <div className="p-4 rounded-2xl bg-[#031a17]/80 border border-emerald-400/20 text-xs text-slate-300 text-center">
+                Belum ada room aktif atau paket soal terbit. Unggah &amp; terbitkan paket soal di bawah untuk membuka kontrol Mulai Kuis.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {controlledRooms.map((item) => (
+                  <div
+                    key={item.code}
+                    className={`p-4 rounded-2xl border space-y-3 transition ${
+                      item.status === 'started'
+                        ? 'bg-emerald-950/55 border-emerald-400/50'
+                        : 'bg-[#031a17]/85 border-amber-400/30'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 font-mono text-[11px] font-extrabold text-amber-300">
+                            {item.code}
+                          </span>
+                          {item.questionCount > 0 && (
+                            <span className="text-[11px] font-semibold text-slate-300">
+                              {item.questionCount} Soal
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm font-extrabold text-white truncate mt-1">
+                          {item.title}
+                        </p>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0 border ${
+                          item.status === 'started'
+                            ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200'
+                            : 'bg-amber-500/15 border-amber-400/35 text-amber-200'
+                        }`}
+                      >
+                        {item.status === 'started' ? '🚀 Kuis Berjalan' : '🔒 Menunggu Admin'}
+                      </span>
+                    </div>
+
+                    {/* Live Waiting Players Strip */}
+                    <div className="p-2.5 rounded-xl bg-[#021412]/80 border border-emerald-400/15 text-[11px]">
+                      <p className="font-bold text-emerald-200 mb-1">
+                        Peserta di Lobi ({item.livePlayers.length}):
+                      </p>
+                      {item.livePlayers.length === 0 ? (
+                        <p className="text-slate-400">Belum ada peserta yang masuk lobi.</p>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.livePlayers.slice(0, 8).map((lp) => (
+                            <span
+                              key={lp.id}
+                              className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/25 text-emerald-100 font-semibold"
+                            >
+                              {lp.name}
+                            </span>
+                          ))}
+                          {item.livePlayers.length > 8 && (
+                            <span className="text-slate-300 font-semibold">
+                              +{item.livePlayers.length - 8} lainnya
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {item.roomObj && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onToggleRoomStart(
+                                item.status === 'started' ? 'waiting' : 'started',
+                                item.roomObj
+                              )
+                            }
+                            className={`flex-1 py-2 px-3 rounded-xl font-extrabold text-xs transition whitespace-nowrap ${
+                              item.status === 'started'
+                                ? 'bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100'
+                                : 'btn-gold'
+                            }`}
+                          >
+                            {item.status === 'started'
+                              ? '⏸️ Kembalikan ke Lobi Tunggu'
+                              : '🚀 Mulai Kuis Sekarang'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onEnterPreviewLobby(item.roomObj)}
+                            className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-100 font-bold text-xs whitespace-nowrap transition"
+                          >
+                            🏟️ Masuk Lobi
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Active Uploaded Room Editing Banner */}
       {isEditingUploadedRoom && (

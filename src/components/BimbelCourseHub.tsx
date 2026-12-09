@@ -82,8 +82,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: '12 Topik · Latihan HOTS',
         tag: 'Try Out & Pembahasan',
         portalTab: 'tryout-utbk',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'PU',
       },
       {
@@ -92,8 +92,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: '14 Topik · Rumus Cepat',
         tag: 'Drilling Soal',
         portalTab: 'tryout-utbk',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'PK',
       },
       {
@@ -102,8 +102,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: '10 Topik · Studi Kasus',
         tag: 'Simulasi SNBT',
         portalTab: 'tryout-utbk',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'PM',
       },
       {
@@ -112,8 +112,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: '16 Topik · Analisis Teks',
         tag: 'Pemahaman Bacaan',
         portalTab: 'tryout-utbk',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'LIT',
       },
     ],
@@ -182,8 +182,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Dimensi Tiga · Statistika · Peluang',
         tag: 'Ringkasan & Kuis',
         portalTab: 'sma',
-        accentBg: 'bg-indigo-500/15 border-indigo-400/35',
-        accentText: 'text-indigo-200',
+        accentBg: 'bg-amber-500/15 border-amber-400/35',
+        accentText: 'text-amber-300',
         badgeText: 'MTK',
       },
       {
@@ -192,8 +192,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Listrik · Medan Magnet · Fisika Modern',
         tag: 'Rumus & Latihan',
         portalTab: 'sma',
-        accentBg: 'bg-indigo-500/15 border-indigo-400/35',
-        accentText: 'text-indigo-200',
+        accentBg: 'bg-amber-500/15 border-amber-400/35',
+        accentText: 'text-amber-300',
         badgeText: 'FIS',
       },
       {
@@ -202,8 +202,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Sifat Koligatif · Redoks · Organik',
         tag: 'Modul Lengkap',
         portalTab: 'sma',
-        accentBg: 'bg-indigo-500/15 border-indigo-400/35',
-        accentText: 'text-indigo-200',
+        accentBg: 'bg-amber-500/15 border-amber-400/35',
+        accentText: 'text-amber-300',
         badgeText: 'KIM',
       },
       {
@@ -212,8 +212,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Metabolisme · Genetika · Evolusi',
         tag: 'Konsep & Evaluasi',
         portalTab: 'sma',
-        accentBg: 'bg-indigo-500/15 border-indigo-400/35',
-        accentText: 'text-indigo-200',
+        accentBg: 'bg-amber-500/15 border-amber-400/35',
+        accentText: 'text-amber-300',
         badgeText: 'BIO',
       },
     ],
@@ -282,8 +282,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Eksponen · Logaritma · Trigonometri',
         tag: 'Konsep Dasar',
         portalTab: 'sma',
-        accentBg: 'bg-cyan-500/15 border-cyan-400/35',
-        accentText: 'text-cyan-200',
+        accentBg: 'bg-teal-500/15 border-teal-400/35',
+        accentText: 'text-teal-300',
         badgeText: 'MTK',
       },
       {
@@ -292,8 +292,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Pengukuran · Struktur Atom · Energi',
         tag: 'Modul Interaktif',
         portalTab: 'sma',
-        accentBg: 'bg-cyan-500/15 border-cyan-400/35',
-        accentText: 'text-cyan-200',
+        accentBg: 'bg-teal-500/15 border-teal-400/35',
+        accentText: 'text-teal-300',
         badgeText: 'IPA',
       },
       {
@@ -302,8 +302,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Virus · Keanekaragaman Hayati · Ekosistem',
         tag: 'Ringkasan Visual',
         portalTab: 'sma',
-        accentBg: 'bg-cyan-500/15 border-cyan-400/35',
-        accentText: 'text-cyan-200',
+        accentBg: 'bg-teal-500/15 border-teal-400/35',
+        accentText: 'text-teal-300',
         badgeText: 'BIO',
       },
       {
@@ -312,8 +312,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Teks Recount · Narrative · Eksposisi',
         tag: 'Latihan Pemahaman',
         portalTab: 'sma',
-        accentBg: 'bg-cyan-500/15 border-cyan-400/35',
-        accentText: 'text-cyan-200',
+        accentBg: 'bg-teal-500/15 border-teal-400/35',
+        accentText: 'text-teal-300',
         badgeText: 'BHS',
       },
     ],
@@ -332,8 +332,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Limit · Kalkulus · Polinomial',
         tag: 'Modul TKA',
         portalTab: 'tka',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'MIPA',
       },
       {
@@ -342,8 +342,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Mekanika · Listrik · Optik',
         tag: 'Try Out TKA',
         portalTab: 'tryout-tka',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'FIS',
       },
       {
@@ -352,8 +352,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Stoikiometri · Kesetimbangan · Organik',
         tag: 'Modul TKA',
         portalTab: 'tka',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'KIM',
       },
       {
@@ -362,8 +362,8 @@ const BIMBEL_TRACKS: BimbelTrackConfig[] = [
         chapters: 'Sel · Fisiologi · Bioteknologi',
         tag: 'Try Out TKA',
         portalTab: 'tryout-tka',
-        accentBg: 'bg-sky-500/15 border-sky-400/30',
-        accentText: 'text-sky-200',
+        accentBg: 'bg-emerald-500/15 border-emerald-400/30',
+        accentText: 'text-emerald-300',
         badgeText: 'BIO',
       },
     ],
@@ -536,13 +536,13 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
   return (
     <section id="bimbel-course-hub" className="pt-2 space-y-6">
       <div className="hero-glow-card holo-top-beam rounded-3xl p-5 sm:p-7 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-sky-400/15 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-emerald-400/15 pb-5">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-300 uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300">
               <BookOpen className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
               <span>Ruang Belajar · Bimbingan Belajar Digital Hafiz Education</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white text-balance">
               {playerName.trim()
                 ? `Mau belajar apa hari ini, ${playerName.trim()}?`
                 : 'Pilih Jenjang & Mulai Belajar Terstruktur'}
@@ -555,28 +555,22 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
           </div>
 
           {/* Student Learning Metrics */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-            <div className="px-3.5 py-2.5 rounded-2xl bg-[#09162e]/85 border border-sky-400/20 text-center">
-              <p className="text-[10px] font-semibold text-sky-300 uppercase tracking-wider">
-                Kuis Selesai
-              </p>
-              <p className="font-hud text-lg font-bold text-white tabular-nums mt-0.5">
+          <div className="grid grid-cols-3 divide-x divide-emerald-400/15 shrink-0">
+            <div className="px-4 py-1 text-center">
+              <p className="text-[11px] font-medium text-teal-300">Kuis Selesai</p>
+              <p className="font-hud text-xl font-bold text-white tabular-nums mt-0.5">
                 {userHistory.length}
               </p>
             </div>
-            <div className="px-3.5 py-2.5 rounded-2xl bg-[#09162e]/85 border border-emerald-400/20 text-center">
-              <p className="text-[10px] font-semibold text-emerald-300 uppercase tracking-wider">
-                Rata-rata
-              </p>
-              <p className="font-hud text-lg font-bold text-emerald-200 tabular-nums mt-0.5">
+            <div className="px-4 py-1 text-center">
+              <p className="text-[11px] font-medium text-emerald-300">Rata-rata</p>
+              <p className="font-hud text-xl font-bold text-emerald-200 tabular-nums mt-0.5">
                 {avgGrade}%
               </p>
             </div>
-            <div className="px-3.5 py-2.5 rounded-2xl bg-[#09162e]/85 border border-amber-400/20 text-center">
-              <p className="text-[10px] font-semibold text-amber-300 uppercase tracking-wider">
-                Total Poin
-              </p>
-              <p className="font-hud text-lg font-bold text-amber-200 tabular-nums mt-0.5">
+            <div className="px-4 py-1 text-center">
+              <p className="text-[11px] font-medium text-amber-300">Total Poin</p>
+              <p className="font-hud text-xl font-bold text-amber-200 tabular-nums mt-0.5">
                 {totalPoints}
               </p>
             </div>
@@ -584,10 +578,10 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
         </div>
 
         {/* Search Bar & Weekly Progress Strip */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           <div className="lg:col-span-7 relative">
             <Search
-              className="w-4 h-4 text-sky-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-emerald-300 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -596,7 +590,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari mata pelajaran, bab (Kalkulus, TWK, SKD), atau judul Try Out..."
               aria-label="Cari materi atau paket Try Out"
-              className="w-full pl-10 pr-10 py-3 rounded-2xl bg-[#071124]/90 border border-sky-400/20 focus:border-sky-400 outline-none text-xs sm:text-sm text-white placeholder-slate-400 transition"
+              className="w-full pl-10 pr-10 py-3 rounded-2xl bg-[#031a17]/90 border border-emerald-400/25 focus:border-emerald-400 outline-none text-xs sm:text-sm text-white placeholder-slate-400 transition"
             />
             {searchQuery && (
               <button
@@ -609,9 +603,9 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
               </button>
             )}
           </div>
-          <div className="lg:col-span-5 px-4 py-2.5 rounded-2xl bg-[#09162e]/85 border border-sky-400/20 space-y-1.5">
+          <div className="lg:col-span-5 space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-semibold">
-              <span className="text-sky-100 inline-flex items-center gap-1.5">
+              <span className="text-emerald-100 inline-flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
                 <span>Target Belajar Mingguan</span>
               </span>
@@ -621,7 +615,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
             </div>
             <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 via-teal-300 to-amber-400 transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400 transition-all duration-500"
                 style={{ width: `${Math.max(6, weeklyPct)}%` }}
               />
             </div>
@@ -630,7 +624,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
 
         {/* Live Teaching Highlight Banner */}
         {featuredLiveSession && (
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-sky-950/90 via-[#0c1d3d] to-teal-950/85 border border-sky-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-[#042420]/95 via-[#031a17] to-teal-950/90 border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="inline-flex items-center gap-2 text-[11px] font-bold text-rose-300">
                 {featuredLiveSession.isLive ? (
@@ -646,7 +640,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
                 </span>
               </div>
               <p className="text-sm font-bold text-white">{featuredLiveSession.title}</p>
-              <p className="text-[11px] text-sky-200/80">
+              <p className="text-[11px] text-emerald-200/80">
                 Mentor: {featuredLiveSession.tutorName} · {featuredLiveSession.scheduleLabel}
               </p>
             </div>
@@ -664,7 +658,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
 
         {/* Program Selector Bar */}
         <div className="space-y-2.5">
-          <p className="text-xs font-semibold text-sky-300">Pilih Jenjang / Program Belajar</p>
+          <p className="text-xs font-semibold text-emerald-300">Pilih Jenjang / Program Belajar</p>
           <div
             role="tablist"
             aria-label="Pilih Jenjang Bimbingan Belajar"
@@ -684,8 +678,8 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
                   }}
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
                     isSelected
-                      ? 'bg-sky-500 border-sky-300 text-white font-bold shadow-[0_6px_18px_rgba(14,165,233,0.3)]'
-                      : 'bg-[#09162e]/80 border-sky-400/20 text-slate-300 hover:text-white hover:border-sky-400/45'
+                      ? 'bg-emerald-600 border-amber-300/60 text-white font-bold shadow-[0_6px_18px_rgba(16,185,129,0.28)]'
+                      : 'bg-[#031a17]/80 border-emerald-400/20 text-slate-300 hover:text-white hover:border-amber-400/45'
                   }`}
                 >
                   {track.label}
@@ -697,9 +691,9 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
 
         {/* Active Track Banner & Subject Grid */}
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#09162e]/85 border border-sky-400/20">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-y border-emerald-400/15">
             <div>
-              <p className="text-xs font-bold text-sky-200">{activeTrack.label}</p>
+              <p className="text-sm font-bold text-emerald-200">{activeTrack.label}</p>
               <p className="text-xs text-slate-300 mt-0.5">{activeTrack.subtitle}</p>
             </div>
             <button
@@ -723,21 +717,18 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
                 onClick={() => onOpenPortals(subject.portalTab)}
                 className="glass-card cosmic-portal-card p-5 rounded-2xl text-left flex flex-col justify-between space-y-4 group"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div
-                      className={`px-2.5 py-1 rounded-lg border font-hud text-[11px] font-bold tracking-wider ${subject.accentBg} ${subject.accentText}`}
-                    >
-                      {subject.badgeText}
-                    </div>
-                    <span className="text-[11px] font-medium text-teal-300/90">{subject.tag}</span>
-                  </div>
-                  <h3 className="font-display text-base font-bold text-white group-hover:text-sky-200 transition leading-snug">
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold text-teal-300">
+                    <span className={`font-hud ${subject.accentText}`}>{subject.badgeText}</span>
+                    {' · '}
+                    <span>{subject.tag}</span>
+                  </p>
+                  <h3 className="font-display text-base font-bold text-white group-hover:text-emerald-200 transition leading-snug">
                     {subject.name}
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed">{subject.chapters}</p>
                 </div>
-                <div className="flex items-center justify-between pt-2.5 border-t border-sky-400/15">
+                <div className="flex items-center justify-between pt-2.5 border-t border-emerald-400/15">
                   <span className="text-xs font-semibold text-amber-300">Mulai Belajar</span>
                   <ArrowRight
                     className="w-3.5 h-3.5 text-amber-300 group-hover:translate-x-1 transition"
@@ -750,7 +741,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
 
           {/* Live Uploaded Try Out & Quiz Packages */}
           {livePublishedRooms.length > 0 && (
-            <div className="pt-4 space-y-3.5 border-t border-sky-400/15">
+            <div className="pt-4 space-y-3.5 border-t border-emerald-400/15">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h3 className="font-display text-base sm:text-lg font-bold text-white">
@@ -760,7 +751,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
                     Langsung kerjakan paket soal resmi atau pantau jadwal buka otomatisnya
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-sky-300 tabular-nums">
+                <span className="text-xs font-semibold text-emerald-300 tabular-nums">
                   {livePublishedRooms.length} Paket
                 </span>
               </div>
@@ -771,11 +762,11 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
                   return (
                     <div
                       key={room.code}
-                      className="glass-card p-4 rounded-2xl flex flex-col justify-between space-y-3 border border-sky-400/20"
+                      className="glass-card p-4 rounded-2xl flex flex-col justify-between space-y-3 border border-emerald-400/20"
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-semibold text-sky-300">
+                          <span className="font-semibold text-emerald-300">
                             {room.category || 'Umum'}
                           </span>
                           <span className="font-mono text-amber-300 font-bold">{room.code}</span>
@@ -787,12 +778,12 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
                           {room.questions.length} Soal · Pembahasan A–E · E-Sertifikat HD
                         </p>
                         {sched.isClosed ? (
-                          <p className="text-[11px] font-semibold text-rose-300 bg-rose-500/10 border border-rose-400/30 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
+                          <p className="text-[11px] font-semibold text-rose-300 inline-flex items-center gap-1.5">
                             <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
                             <span>Ditutup {sched.formattedCloseDate}</span>
                           </p>
                         ) : sched.isNotYetOpen ? (
-                          <p className="text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
+                          <p className="text-[11px] font-semibold text-amber-300 inline-flex items-center gap-1.5">
                             <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                             <span>
                               Dibuka {sched.formattedDate} ({sched.countdownLabel})
@@ -853,7 +844,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
                             onClick={() => onEditUploadedRoom(room)}
                             title="Edit soal & jadwal paket ini"
                             aria-label={`Edit soal ${room.title}`}
-                            className="px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-100 text-xs font-semibold transition shrink-0 inline-flex items-center gap-1"
+                            className="px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-50 text-xs font-semibold transition shrink-0 inline-flex items-center gap-1"
                           >
                             <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Edit</span>
@@ -880,13 +871,13 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
         </div>
 
         {/* Quick-Access Bimbel Facilities Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-sky-400/15">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-emerald-400/15 pt-4 border-t border-emerald-400/15">
           <button
             type="button"
             onClick={() => onOpenPortals('live-teaching')}
-            className="px-4 py-3.5 rounded-2xl bg-[#09162e]/80 hover:bg-sky-950/80 border border-sky-400/20 hover:border-sky-400/45 text-left transition flex items-start gap-2.5"
+            className="px-3.5 py-3 hover:bg-emerald-500/10 rounded-xl text-left transition flex items-start gap-2.5"
           >
-            <Video className="w-4 h-4 text-sky-300 mt-0.5 shrink-0" aria-hidden="true" />
+            <Video className="w-4 h-4 text-emerald-300 mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <p className="text-xs font-bold text-white">Live Teaching Zoom</p>
               <p className="text-[11px] text-slate-300 mt-0.5">Kelas Langsung Bersama Mentor</p>
@@ -895,7 +886,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
           <button
             type="button"
             onClick={() => onOpenPortals('kedinasan')}
-            className="px-4 py-3.5 rounded-2xl bg-[#09162e]/80 hover:bg-teal-950/75 border border-teal-400/20 hover:border-teal-400/45 text-left transition flex items-start gap-2.5"
+            className="px-3.5 py-3 hover:bg-emerald-500/10 rounded-xl text-left transition flex items-start gap-2.5"
           >
             <Landmark className="w-4 h-4 text-teal-300 mt-0.5 shrink-0" aria-hidden="true" />
             <div>
@@ -906,7 +897,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
           <button
             type="button"
             onClick={() => onOpenPortals('sma')}
-            className="px-4 py-3.5 rounded-2xl bg-[#09162e]/80 hover:bg-amber-950/45 border border-amber-400/20 hover:border-amber-400/45 text-left transition flex items-start gap-2.5"
+            className="px-3.5 py-3 hover:bg-emerald-500/10 rounded-xl text-left transition flex items-start gap-2.5"
           >
             <PlaySquare className="w-4 h-4 text-amber-300 mt-0.5 shrink-0" aria-hidden="true" />
             <div>
@@ -917,7 +908,7 @@ export const BimbelCourseHub: React.FC<BimbelCourseHubProps> = ({
           <button
             type="button"
             onClick={onPreviewLobbyDemo}
-            className="px-4 py-3.5 rounded-2xl bg-[#09162e]/80 hover:bg-emerald-950/60 border border-emerald-400/20 hover:border-emerald-400/45 text-left transition flex items-start gap-2.5"
+            className="px-3.5 py-3 hover:bg-emerald-500/10 rounded-xl text-left transition flex items-start gap-2.5"
           >
             <Users className="w-4 h-4 text-emerald-300 mt-0.5 shrink-0" aria-hidden="true" />
             <div>

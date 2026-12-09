@@ -354,12 +354,12 @@ export const CosmicPlaygroundHub: React.FC = () => {
 
   return (
     <section id="cosmic-playground-hub" className="pt-2 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-sky-400/15 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-emerald-400/15 pb-4">
         <div>
-          <p className="text-xs font-semibold text-sky-300 tracking-wide uppercase">
-            Zona Interaktif &amp; Utilitas Belajar Kosmik
+          <p className="text-xs font-semibold text-emerald-300 tracking-wide">
+            Latihan Cepat &amp; Utilitas Belajar
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1 text-balance">
             Asah Otak, Flashcard 3D &amp; Target Ujian
           </h2>
         </div>
@@ -368,17 +368,17 @@ export const CosmicPlaygroundHub: React.FC = () => {
         <div
           role="tablist"
           aria-label="Fitur Belajar Interaktif"
-          className="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-[#071124]/90 border border-sky-400/20"
+          className="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-[#031a17]/90 border border-emerald-400/20"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'speedmath'}
             onClick={() => setActiveTab('speedmath')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5 ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap inline-flex items-center gap-1.5 ${
               activeTab === 'speedmath'
-                ? 'bg-sky-500 text-white font-bold shadow-[0_4px_14px_rgba(14,165,233,0.3)]'
-                : 'text-slate-300 hover:text-sky-200'
+                ? 'bg-emerald-600 border-amber-300/60 text-white font-bold shadow-[0_6px_18px_rgba(16,185,129,0.28)]'
+                : 'border-transparent text-slate-300 hover:text-emerald-200'
             }`}
           >
             <Zap className="w-3.5 h-3.5" aria-hidden="true" />
@@ -389,10 +389,10 @@ export const CosmicPlaygroundHub: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'flashcards'}
             onClick={() => setActiveTab('flashcards')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5 ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap inline-flex items-center gap-1.5 ${
               activeTab === 'flashcards'
-                ? 'bg-sky-500 text-white font-bold shadow-[0_4px_14px_rgba(14,165,233,0.3)]'
-                : 'text-slate-300 hover:text-sky-200'
+                ? 'bg-emerald-600 border-amber-300/60 text-white font-bold shadow-[0_6px_18px_rgba(16,185,129,0.28)]'
+                : 'border-transparent text-slate-300 hover:text-emerald-200'
             }`}
           >
             <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -403,10 +403,10 @@ export const CosmicPlaygroundHub: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'planner'}
             onClick={() => setActiveTab('planner')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5 ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap inline-flex items-center gap-1.5 ${
               activeTab === 'planner'
-                ? 'bg-sky-500 text-white font-bold shadow-[0_4px_14px_rgba(14,165,233,0.3)]'
-                : 'text-slate-300 hover:text-sky-200'
+                ? 'bg-emerald-600 border-amber-300/60 text-white font-bold shadow-[0_6px_18px_rgba(16,185,129,0.28)]'
+                : 'border-transparent text-slate-300 hover:text-emerald-200'
             }`}
           >
             <CalendarCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -417,10 +417,10 @@ export const CosmicPlaygroundHub: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'calculator'}
             onClick={() => setActiveTab('calculator')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5 ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap inline-flex items-center gap-1.5 ${
               activeTab === 'calculator'
-                ? 'bg-sky-500 text-white font-bold shadow-[0_4px_14px_rgba(14,165,233,0.3)]'
-                : 'text-slate-300 hover:text-sky-200'
+                ? 'bg-emerald-600 border-amber-300/60 text-white font-bold shadow-[0_6px_18px_rgba(16,185,129,0.28)]'
+                : 'border-transparent text-slate-300 hover:text-emerald-200'
             }`}
           >
             <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
@@ -441,7 +441,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 Pemanasan otak sebelum kuis — atur waktu latihanmu &amp; jaga combo hingga 4x!
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 bg-[#071124]/90 p-1 rounded-xl border border-sky-400/20">
+            <div className="flex flex-wrap items-center gap-1.5 bg-[#031a17]/90 p-1 rounded-xl border border-emerald-400/20">
               {(
                 [
                   { id: 'santai', label: 'Santai' },
@@ -460,8 +460,8 @@ export const CosmicPlaygroundHub: React.FC = () => {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
                     difficulty === item.id
-                      ? 'bg-amber-400 border-amber-300 text-[#071124] font-bold'
-                      : 'border-transparent text-slate-300 hover:text-sky-200'
+                      ? 'bg-amber-400 border-amber-300 text-[#031a17] font-bold'
+                      : 'border-transparent text-slate-300 hover:text-emerald-200'
                   }`}
                 >
                   {item.label}
@@ -471,10 +471,10 @@ export const CosmicPlaygroundHub: React.FC = () => {
           </div>
 
           {/* Custom Timer Duration Selector */}
-          <div className="p-4 rounded-2xl bg-[#09162e]/80 border border-sky-400/20 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="py-3 border-y border-emerald-400/15 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
-              <Clock className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-sky-100">Atur Waktu:</span>
+              <Clock className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span className="font-semibold text-emerald-100">Atur Waktu:</span>
               <span
                 data-testid="speedmath-selected-duration"
                 className="font-hud font-bold text-amber-300 tabular-nums"
@@ -497,8 +497,8 @@ export const CosmicPlaygroundHub: React.FC = () => {
                     onClick={() => handleSelectDuration(sec)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-hud font-bold border transition whitespace-nowrap ${
                       selectedDuration === sec
-                        ? 'bg-sky-500 border-sky-300 text-white'
-                        : 'bg-[#071124]/90 border-sky-400/20 text-slate-300 hover:text-sky-200'
+                        ? 'bg-emerald-600 border-amber-300/60 text-white'
+                        : 'bg-[#031a17]/90 border-emerald-400/20 text-slate-300 hover:text-emerald-200'
                     } ${mathRunning ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     {sec}d
@@ -537,7 +537,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                     const val = Number(e.target.value);
                     if (Number.isFinite(val)) handleSelectDuration(val);
                   }}
-                  className="w-16 px-2 py-1 rounded-lg bg-[#071124]/90 border border-sky-400/25 text-xs font-hud font-bold text-white text-center focus:outline-none focus:border-sky-400 disabled:opacity-50"
+                  className="w-16 px-2 py-1 rounded-lg bg-[#031a17]/90 border border-emerald-400/25 text-xs font-hud font-bold text-white text-center focus:outline-none focus:border-emerald-400 disabled:opacity-50"
                 />
                 <span className="text-[11px] text-slate-300">dtk</span>
               </div>
@@ -545,9 +545,9 @@ export const CosmicPlaygroundHub: React.FC = () => {
           </div>
 
           {/* Live HUD */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="px-4 py-3 rounded-2xl bg-[#09162e]/85 border border-sky-400/20">
-              <p className="text-[11px] text-sky-300">Waktu</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-emerald-400/15 border-b border-emerald-400/15 pb-3">
+            <div className="px-3 py-1.5">
+              <p className="text-[11px] text-teal-300">Waktu</p>
               <p
                 data-testid="speedmath-timer"
                 className={`font-hud text-xl font-bold tabular-nums mt-0.5 ${
@@ -557,8 +557,8 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 {mathTimeLeft} dtk
               </p>
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-[#09162e]/85 border border-sky-400/20">
-              <p className="text-[11px] text-sky-300">Skor</p>
+            <div className="px-3 py-1.5">
+              <p className="text-[11px] text-emerald-300">Skor</p>
               <p
                 data-testid="speedmath-score"
                 className="font-hud text-xl font-bold text-white tabular-nums mt-0.5"
@@ -566,13 +566,13 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 {mathScore}
               </p>
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-[#09162e]/85 border border-amber-400/20">
+            <div className="px-3 py-1.5">
               <p className="text-[11px] text-amber-300">Combo Streak</p>
               <p className="font-hud text-xl font-bold text-amber-200 tabular-nums mt-0.5">
                 {mathStreak}x
               </p>
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-[#09162e]/85 border border-emerald-400/20">
+            <div className="px-3 py-1.5">
               <p className="text-[11px] text-emerald-300">Rekor Terbaik</p>
               <p className="font-hud text-xl font-bold text-emerald-300 tabular-nums mt-0.5">
                 {bestScore}
@@ -581,10 +581,10 @@ export const CosmicPlaygroundHub: React.FC = () => {
           </div>
 
           {!mathRunning ? (
-            <div className="rounded-2xl bg-[#09162e]/75 border border-sky-400/15 p-6 sm:p-8 text-center space-y-4">
+            <div className="py-5 sm:py-7 text-center space-y-4">
               {mathFinished ? (
                 <>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
+                  <p className="text-xs font-semibold text-emerald-300">
                     Waktu Habis
                   </p>
                   <p className="font-display text-3xl font-bold text-white tabular-nums">
@@ -592,7 +592,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                   </p>
                   <p className="text-xs text-slate-300">
                     Kamu menjawab benar <strong className="text-amber-300">{mathCorrectCount}</strong> soal dalam{' '}
-                    <strong className="text-sky-200">{roundDuration} detik</strong>.
+                    <strong className="text-emerald-200">{roundDuration} detik</strong>.
                     {mathScore >= bestScore && mathScore > 0 ? ' Rekor pribadi baru!' : ''}
                   </p>
                 </>
@@ -617,9 +617,9 @@ export const CosmicPlaygroundHub: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="rounded-2xl bg-[#09162e]/85 border border-sky-400/30 p-6 space-y-5">
+            <div className="rounded-2xl bg-[#031a17]/85 border border-emerald-400/30 p-6 space-y-5">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-sky-200 font-semibold">{mathQuestion.hint}</span>
+                <span className="text-emerald-200 font-semibold">{mathQuestion.hint}</span>
                 <div className="flex items-center gap-3">
                   {mathFeedback && (
                     <span
@@ -634,7 +634,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                     type="button"
                     id="btn-stop-speedmath"
                     onClick={stopSpeedMath}
-                    className="px-2.5 py-1 rounded-lg bg-[#071124]/90 hover:bg-rose-500/20 border border-sky-400/20 text-[11px] font-semibold text-slate-300 hover:text-rose-200 transition"
+                    className="px-2.5 py-1 rounded-lg bg-[#021413]/90 hover:bg-rose-500/20 border border-emerald-400/20 text-[11px] font-semibold text-slate-300 hover:text-rose-200 transition"
                   >
                     Akhiri / Atur Ulang
                   </button>
@@ -655,7 +655,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                     type="button"
                     data-testid={`speedmath-choice-${idx}`}
                     onClick={() => handleSpeedMathAnswer(choice)}
-                    className="py-3.5 px-4 rounded-2xl bg-[#0d2042] hover:bg-sky-500 hover:border-sky-300 hover:text-white border border-sky-400/25 font-hud text-lg font-bold text-white transition tabular-nums"
+                    className="py-3.5 px-4 rounded-2xl bg-[#062d28] hover:bg-emerald-600 hover:border-amber-300/60 hover:text-white border border-emerald-400/25 font-hud text-lg font-bold text-white transition tabular-nums"
                   >
                     {choice}
                   </button>
@@ -682,7 +682,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAddCard((v) => !v)}
-              className="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-100 text-xs font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-50 text-xs font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5"
             >
               {showAddCard ? (
                 <>
@@ -691,7 +691,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <Plus className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+                  <Plus className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
                   <span>Tambah Kartu</span>
                 </>
               )}
@@ -710,8 +710,8 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                   subjectFilter === subj
-                    ? 'bg-sky-500 border-sky-300 text-white font-bold'
-                    : 'bg-[#09162e]/85 border-sky-400/20 text-slate-300 hover:text-sky-200'
+                    ? 'bg-emerald-600 border-amber-300/60 text-white font-bold'
+                    : 'bg-[#031a17]/85 border-emerald-400/20 text-slate-300 hover:text-emerald-200'
                 }`}
               >
                 {subj}
@@ -722,7 +722,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
           {showAddCard && (
             <form
               onSubmit={handleAddCustomCard}
-              className="p-4 rounded-2xl bg-[#09162e]/85 border border-sky-400/20 grid grid-cols-1 sm:grid-cols-3 gap-3"
+              className="p-4 rounded-2xl bg-[#031a17]/85 border border-emerald-400/20 grid grid-cols-1 sm:grid-cols-3 gap-3"
             >
               <input
                 type="text"
@@ -731,7 +731,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 placeholder="Pertanyaan / Konsep depan..."
                 aria-label="Pertanyaan kartu flashcard"
                 required
-                className="px-3.5 py-2.5 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+                className="px-3.5 py-2.5 rounded-xl bg-[#021413]/90 border border-emerald-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
               />
               <input
                 type="text"
@@ -740,7 +740,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 placeholder="Jawaban / Penjelasan belakang..."
                 aria-label="Jawaban kartu flashcard"
                 required
-                className="px-3.5 py-2.5 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+                className="px-3.5 py-2.5 rounded-xl bg-[#021413]/90 border border-emerald-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
               />
               <div className="flex gap-2">
                 <input
@@ -749,7 +749,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                   onChange={(e) => setNewCardFormula(e.target.value)}
                   placeholder="Rumus (opsional)"
                   aria-label="Rumus flashcard opsional"
-                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#021413]/90 border border-emerald-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
                 />
                 <button
                   type="submit"
@@ -776,34 +776,34 @@ export const CosmicPlaygroundHub: React.FC = () => {
                       isFlipped ? 'is-flipped' : ''
                     }`}
                   >
-                    <div className="flashcard-face flashcard-front absolute inset-0 rounded-2xl p-6 sm:p-7 bg-gradient-to-br from-[#0d2147] via-[#09162e] to-[#071124] border border-sky-400/30 flex flex-col justify-between">
+                    <div className="flashcard-face flashcard-front absolute inset-0 rounded-2xl p-6 sm:p-7 bg-gradient-to-br from-[#063832] via-[#042420] to-[#021413] border border-emerald-400/30 flex flex-col justify-between">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/35 text-[11px] font-bold text-sky-200">
+                        <span className="text-xs font-semibold text-emerald-300">
                           {activeCard.subject}
                         </span>
-                        <span className="text-[11px] text-sky-200/80 tabular-nums">
+                        <span className="text-[11px] text-emerald-200/80 tabular-nums">
                           Kartu {safeCardIdx + 1} / {filteredCards.length} · Klik untuk balik
                         </span>
                       </div>
                       <p className="font-display text-lg sm:text-2xl font-bold text-white leading-snug my-4">
                         {activeCard.front}
                       </p>
-                      <p className="text-xs text-sky-200/80 font-semibold inline-flex items-center gap-1.5">
+                      <p className="text-xs text-emerald-200/80 font-semibold inline-flex items-center gap-1.5">
                         <RotateCw className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
                         <span>Ketuk kartu untuk melihat rumus &amp; penjelasan</span>
                       </p>
                     </div>
 
-                    <div className="flashcard-face flashcard-back absolute inset-0 rounded-2xl p-6 sm:p-7 bg-gradient-to-br from-[#082436] via-[#0b2e3c] to-[#0a1d3b] border border-teal-400/35 flex flex-col justify-between">
+                    <div className="flashcard-face flashcard-back absolute inset-0 rounded-2xl p-6 sm:p-7 bg-gradient-to-br from-[#06332c] via-[#073a32] to-[#031d19] border border-amber-400/35 flex flex-col justify-between">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/35 text-[11px] font-bold text-teal-200">
+                        <span className="text-xs font-semibold text-amber-300">
                           Pembahasan · {activeCard.subject}
                         </span>
-                        <span className="text-[11px] text-teal-200/80">Klik untuk kembali</span>
+                        <span className="text-[11px] text-emerald-200/80">Klik untuk kembali</span>
                       </div>
                       <div className="space-y-3 my-3">
                         {activeCard.formula && (
-                          <div className="px-4 py-2.5 rounded-xl bg-[#061022]/90 border border-amber-400/30 font-hud text-sm sm:text-base font-bold text-amber-200 text-center">
+                          <div className="px-4 py-2.5 rounded-xl bg-[#021413]/90 border border-amber-400/30 font-hud text-sm sm:text-base font-bold text-amber-200 text-center">
                             {activeCard.formula}
                           </div>
                         )}
@@ -827,9 +827,9 @@ export const CosmicPlaygroundHub: React.FC = () => {
                       setIsFlipped(false);
                       setCardIndex((i) => (i - 1 + filteredCards.length) % filteredCards.length);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#09162e]/85 hover:bg-[#10254a] border border-sky-400/20 text-xs font-semibold text-sky-100 transition inline-flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-[#031a17]/85 hover:bg-[#052e29] border border-emerald-400/20 text-xs font-semibold text-emerald-100 transition inline-flex items-center gap-1.5"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+                    <ArrowLeft className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
                     <span>Sebelumnya</span>
                   </button>
                   <button
@@ -838,10 +838,10 @@ export const CosmicPlaygroundHub: React.FC = () => {
                       setIsFlipped(false);
                       setCardIndex((i) => (i + 1) % filteredCards.length);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#09162e]/85 hover:bg-[#10254a] border border-sky-400/20 text-xs font-semibold text-sky-100 transition inline-flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-[#031a17]/85 hover:bg-[#052e29] border border-emerald-400/20 text-xs font-semibold text-emerald-100 transition inline-flex items-center gap-1.5"
                   >
                     <span>Berikutnya</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+                    <ArrowRight className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -849,9 +849,9 @@ export const CosmicPlaygroundHub: React.FC = () => {
                       setIsFlipped(false);
                       setCardIndex(Math.floor(Math.random() * filteredCards.length));
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#09162e]/85 hover:bg-[#10254a] border border-sky-400/20 text-xs font-semibold text-sky-100 transition inline-flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-[#031a17]/85 hover:bg-[#052e29] border border-emerald-400/20 text-xs font-semibold text-emerald-100 transition inline-flex items-center gap-1.5"
                   >
-                    <Shuffle className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
+                    <Shuffle className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
                     <span>Acak</span>
                   </button>
                 </div>
@@ -875,7 +875,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="p-6 rounded-2xl bg-[#09162e]/75 border border-sky-400/15 text-center text-xs text-slate-300">
+            <div className="p-6 rounded-2xl bg-[#031a17]/75 border border-emerald-400/15 text-center text-xs text-slate-300">
               Belum ada kartu di kategori ini. Tambahkan kartu kustom milikmu di atas!
             </div>
           )}
@@ -895,27 +895,27 @@ export const CosmicPlaygroundHub: React.FC = () => {
               </p>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="divide-y divide-emerald-400/15 border-y border-emerald-400/15">
               {examTargets.map((target) => {
                 const rem = computeDaysRemaining(target.targetDate);
                 return (
                   <div
                     key={target.id}
-                    className="p-3.5 rounded-2xl bg-[#09162e]/85 border border-sky-400/15 flex items-center justify-between gap-3"
+                    className="py-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-white truncate">{target.title}</p>
                       <p className="text-[11px] text-slate-300 tabular-nums">{target.targetDate}</p>
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="px-3 py-1 rounded-xl bg-sky-500/15 border border-sky-400/30 font-hud text-xs font-bold text-sky-200 tabular-nums">
+                      <span className="font-hud text-xs font-bold text-amber-200 tabular-nums">
                         {rem.isPast ? 'Hari H / Lewat' : `H-${rem.days} (${rem.hours}j)`}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleDeleteExamTarget(target.id)}
                         aria-label={`Hapus target ${target.title}`}
-                        className="p-1.5 rounded-lg bg-[#071124]/90 hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 transition"
+                        className="p-1.5 rounded-lg bg-[#031a17]/90 hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 transition"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -933,7 +933,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 placeholder="Nama ujian (mis. Ulangan Fisika)"
                 aria-label="Nama target ujian"
                 required
-                className="sm:col-span-6 px-3 py-2 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+                className="sm:col-span-6 px-3 py-2 rounded-xl bg-[#031a17]/90 border border-emerald-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
               />
               <input
                 type="date"
@@ -941,7 +941,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 onChange={(e) => setNewTargetDate(e.target.value)}
                 aria-label="Tanggal target ujian"
                 required
-                className="sm:col-span-4 px-3 py-2 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-xs text-white focus:outline-none focus:border-sky-400"
+                className="sm:col-span-4 px-3 py-2 rounded-xl bg-[#031a17]/90 border border-emerald-400/20 text-xs text-white focus:outline-none focus:border-emerald-400"
               />
               <button
                 type="submit"
@@ -969,7 +969,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="Tulis catatan belajar baru..."
                 aria-label="Tulis catatan belajar baru"
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#031a17]/90 border border-emerald-400/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
               />
               <button
                 type="submit"
@@ -979,16 +979,16 @@ export const CosmicPlaygroundHub: React.FC = () => {
               </button>
             </form>
 
-            <div data-testid="quick-notes-list" className="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+            <div data-testid="quick-notes-list" className="divide-y divide-emerald-400/15 border-y border-emerald-400/15 max-h-56 overflow-y-auto custom-scrollbar pr-1">
               {quickNotes.length === 0 ? (
-                <p className="text-xs text-slate-300 py-4 text-center rounded-2xl bg-[#09162e]/75 border border-sky-400/15">
+                <p className="text-xs text-slate-300 py-5 text-center">
                   Belum ada catatan. Tulis target belajarmu di atas!
                 </p>
               ) : (
                 quickNotes.map((note) => (
                   <div
                     key={note.id}
-                    className="px-3.5 py-2.5 rounded-xl bg-[#09162e]/85 border border-sky-400/15 flex items-center justify-between gap-2.5"
+                    className="py-2.5 flex items-center justify-between gap-2.5"
                   >
                     <button
                       type="button"
@@ -998,8 +998,8 @@ export const CosmicPlaygroundHub: React.FC = () => {
                       <span
                         className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
                           note.done
-                            ? 'bg-emerald-400 border-emerald-300 text-[#071124]'
-                            : 'border-sky-400/50 text-transparent'
+                            ? 'bg-emerald-400 border-emerald-300 text-[#031a17]'
+                            : 'border-emerald-400/50 text-transparent'
                         }`}
                       >
                         <Check className="w-3 h-3" aria-hidden="true" />
@@ -1033,7 +1033,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-6 hero-glow-card holo-top-beam rounded-3xl p-6 space-y-5">
             <div>
-              <p className="text-[11px] font-bold text-teal-300 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-teal-300">
                 Simulasi Passing Grade Kedinasan
               </p>
               <h3 className="font-display text-lg font-bold text-white mt-0.5">
@@ -1046,7 +1046,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label htmlFor="calc-skd-twk" className="block text-[11px] font-semibold text-sky-200 mb-1">
+                <label htmlFor="calc-skd-twk" className="block text-[11px] font-semibold text-emerald-200 mb-1">
                   TWK (0–150)
                 </label>
                 <input
@@ -1056,14 +1056,14 @@ export const CosmicPlaygroundHub: React.FC = () => {
                   max={150}
                   value={skdTwk}
                   onChange={(e) => setSkdTwk(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-sm font-hud font-bold text-white outline-none focus:border-sky-400"
+                  className="w-full px-3 py-2 rounded-xl bg-[#031a17]/90 border border-emerald-400/20 text-sm font-hud font-bold text-white outline-none focus:border-emerald-400"
                 />
                 <p className={`text-[10px] font-bold mt-1 ${skdResult.twkPassed ? 'text-emerald-300' : 'text-rose-300'}`}>
                   {skdResult.twkPassed ? 'Lulus PG (≥65)' : 'Belum PG'}
                 </p>
               </div>
               <div>
-                <label htmlFor="calc-skd-tiu" className="block text-[11px] font-semibold text-sky-200 mb-1">
+                <label htmlFor="calc-skd-tiu" className="block text-[11px] font-semibold text-emerald-200 mb-1">
                   TIU (0–175)
                 </label>
                 <input
@@ -1073,14 +1073,14 @@ export const CosmicPlaygroundHub: React.FC = () => {
                   max={175}
                   value={skdTiu}
                   onChange={(e) => setSkdTiu(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-sm font-hud font-bold text-white outline-none focus:border-sky-400"
+                  className="w-full px-3 py-2 rounded-xl bg-[#031a17]/90 border border-emerald-400/20 text-sm font-hud font-bold text-white outline-none focus:border-emerald-400"
                 />
                 <p className={`text-[10px] font-bold mt-1 ${skdResult.tiuPassed ? 'text-emerald-300' : 'text-rose-300'}`}>
                   {skdResult.tiuPassed ? 'Lulus PG (≥80)' : 'Belum PG'}
                 </p>
               </div>
               <div>
-                <label htmlFor="calc-skd-tkp" className="block text-[11px] font-semibold text-sky-200 mb-1">
+                <label htmlFor="calc-skd-tkp" className="block text-[11px] font-semibold text-emerald-200 mb-1">
                   TKP (0–225)
                 </label>
                 <input
@@ -1090,7 +1090,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                   max={225}
                   value={skdTkp}
                   onChange={(e) => setSkdTkp(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-sm font-hud font-bold text-white outline-none focus:border-sky-400"
+                  className="w-full px-3 py-2 rounded-xl bg-[#031a17]/90 border border-emerald-400/20 text-sm font-hud font-bold text-white outline-none focus:border-emerald-400"
                 />
                 <p className={`text-[10px] font-bold mt-1 ${skdResult.tkpPassed ? 'text-emerald-300' : 'text-rose-300'}`}>
                   {skdResult.tkpPassed ? 'Lulus PG (≥166)' : 'Belum PG'}
@@ -1100,11 +1100,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
 
             <div
               data-testid="skd-calc-result"
-              className={`p-4 rounded-2xl border ${
-                skdResult.allPassed
-                  ? 'bg-emerald-500/15 border-emerald-400/35'
-                  : 'bg-rose-500/15 border-rose-400/35'
-              }`}
+              className="pt-4 border-t border-emerald-400/15"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-bold text-slate-200">Total Skor SKD:</span>
@@ -1124,7 +1120,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
 
           <div className="lg:col-span-6 hero-glow-card holo-top-beam rounded-3xl p-6 space-y-5">
             <div>
-              <p className="text-[11px] font-bold text-sky-300 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-emerald-300">
                 Estimasi Peluang PTN Impian
               </p>
               <h3 className="font-display text-lg font-bold text-white mt-0.5">
@@ -1143,7 +1139,7 @@ export const CosmicPlaygroundHub: React.FC = () => {
                 { label: 'Penalaran Matematika', idx: 3 },
               ].map((item) => (
                 <div key={item.label}>
-                  <label className="block text-[11px] font-semibold text-sky-200 mb-1">
+                  <label className="block text-[11px] font-semibold text-emerald-200 mb-1">
                     {item.label}
                   </label>
                   <input
@@ -1156,20 +1152,20 @@ export const CosmicPlaygroundHub: React.FC = () => {
                       next[item.idx] = Number(e.target.value);
                       setUtbkScores(next);
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#071124]/90 border border-sky-400/20 text-sm font-hud font-bold text-white outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2 rounded-xl bg-[#031a17]/90 border border-emerald-400/20 text-sm font-hud font-bold text-white outline-none focus:border-emerald-400"
                   />
                 </div>
               ))}
             </div>
 
-            <div className="p-4 rounded-2xl bg-sky-500/12 border border-sky-400/30">
+            <div className="pt-4 border-t border-emerald-400/15">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-bold text-sky-100">Rata-Rata Skor UTBK:</span>
+                <span className="text-xs font-bold text-emerald-100">Rata-Rata Skor UTBK:</span>
                 <span className="font-hud text-2xl font-extrabold text-amber-300 tabular-nums">
                   {utbkResult.average}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-sky-200 mt-1">{utbkResult.tierLabel}</p>
+              <p className="text-xs font-semibold text-emerald-200 mt-1">{utbkResult.tierLabel}</p>
             </div>
           </div>
         </div>

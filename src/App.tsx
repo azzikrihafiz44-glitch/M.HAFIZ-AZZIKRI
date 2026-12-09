@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import { Music2 } from 'lucide-react';
 import type {
   AppView,
   AvatarConfig,
@@ -33,7 +34,9 @@ import {
   generateRoomCode,
   normalizeRoomForLobbyEntry,
   rankLeaderboard,
+  resolveAuthoritativeRoomStatus,
   sha256Hex,
+  shouldLobbyCountdownStart,
 } from './utils/quizLogic';
 import {
   ensureSystemPassword,
@@ -69,7 +72,7 @@ import { AcademicPortalsView } from './components/AcademicPortalsView';
 import { LobbyView } from './components/LobbyView';
 import { QuizView } from './components/QuizView';
 import { ResultsView } from './components/ResultsView';
-import { AdminStudioView } from './components/AdminStudioView';
+import { AdminStudioView, type AdminLobbyOverviewEntry } from './components/AdminStudioView';
 import { UtbkCampusAnalyzer } from './components/UtbkCampusAnalyzer';
 import type { PortalTab, StudyModule } from './data/academicCatalog';
 import { WardrobeModal } from './components/WardrobeModal';
@@ -420,6 +423,8 @@ export function App() {
   const [roomLeaderboardRaw, setRoomLeaderboardRaw] = useState<LeaderboardEntry[]>([]);
   const [countdownValue, setCountdownValue] = useState<number | 'go' | null>(null);
   const countdownTimerRef = useRef<number | null>(null);
+  const lobbyAdminVerifyRequestedRef = useRef<boolean>(false);
+  const latestCloudRoomStatusRef = useRef<'waiting' | 'started' | null>(null);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => {
     try {
       const raw = localStorage.getItem('hafiz_edu_site_settings_v1');
@@ -505,6 +510,80 @@ export function App() {
       serverParticipant?.photoUrl ||
       participantMeta.photoUrl ||
       '';
+
+  const getAdminAuthHeadersWithFallback = useCallback(async (): Promise<Record<string, string>> => {
+    const headers: Record<string, string> = {
+      ...buildAdminAuthHeaders(adminTokenRef.current),
+    };
+    const activeUser = firebaseUserRef.current;
+    if (activeUser && isVerifiedAdminUser(activeUser)) {
+      try {
+        const idToken = await activeUser.getIdToken();
+        if (idToken) {
+          headers.Authorization = `Bearer ${idToken}`;
+        }
+      } catch {
+        // fallback to existing admin session header/cookie
+      }
+    }
+    return headers;
+  }, []);
+
+  const fetchAuthoritativeRoomStatus = useCallback(
+    async (
+      roomCode: string,
+      cloudStatus?: 'waiting' | 'started' | null
+    ): Promise<'waiting' | 'started'> => {
+      try {
+        const res = await fetch(`/api/room-status/${encodeURIComponent(roomCode)}`, {
+          method: 'GET',
+          credentials: 'same-origin',
+        });
+        if (res.ok) {
+          const sData = (await res.json()) as {
+            ok?: boolean;
+            status?: 'waiting' | 'started';
+            updatedAt?: string | null;
+          };
+          return resolveAuthoritativeRoomStatus({
+            serverStatus: sData.status ?? null,
+            serverUpdatedAt: sData.updatedAt ?? null,
+            cloudStatus: cloudStatus ?? null,
+          });
+        }
+      } catch {
+        // fallback to cloud status only if server unreachable
+      }
+      return resolveAuthoritativeRoomStatus({
+        serverStatus: null,
+        serverUpdatedAt: null,
+        cloudStatus: cloudStatus ?? null,
+      });
+    },
+    []
+  );
+
+  const fetchAdminLobbyOverview = useCallback(async (): Promise<AdminLobbyOverviewEntry[]> => {
+    if (!canAdminStartQuiz({ isGoogleAdminVerified, adminAuthenticated })) {
+      return [];
+    }
+    try {
+      const headers = await getAdminAuthHeadersWithFallback();
+      const res = await fetch('/api/admin/lobby-overview', {
+        method: 'GET',
+        credentials: 'include',
+        headers,
+      });
+      if (!res.ok) return [];
+      const data = (await res.json()) as {
+        ok?: boolean;
+        lobbies?: AdminLobbyOverviewEntry[];
+      };
+      return Array.isArray(data.lobbies) ? data.lobbies : [];
+    } catch {
+      return [];
+    }
+  }, [adminAuthenticated, getAdminAuthHeadersWithFallback, isGoogleAdminVerified]);
 
   const fetchServerParticipantsList = useCallback(async (): Promise<ParticipantRecord[]> => {
     if (!adminTokenRef.current) return [];
@@ -1128,13 +1207,15 @@ export function App() {
   // Real-time Firestore + Server lobby presence + Admin-controlled quiz start listener
   useEffect(() => {
     if (view !== 'lobby') {
+      latestCloudRoomStatusRef.current = null;
       setFirestoreLobbyPlayers([]);
       setServerLobbyPlayers([]);
       return;
     }
     const roomCode = currentRoom.code;
     const playerId = activeParticipantUid;
-    const displayName = playerName.trim() || serverParticipant?.displayName || firebaseUser?.displayName || 'Peserta';
+    const displayName =
+      playerName.trim() || serverParticipant?.displayName || firebaseUser?.displayName || 'Peserta';
     const localChar = findWardrobeItem(avatar.characterId, CHARACTER_ITEMS);
     const hasFirebaseAccount = Boolean(firebaseUser?.email);
 
@@ -1153,10 +1234,17 @@ export function App() {
       : () => {};
 
     const unsubRoom = subscribeToRoomState(roomCode, (updatedRoom) => {
+      const cloudStatus = updatedRoom.status === 'started' ? 'started' : 'waiting';
+      latestCloudRoomStatusRef.current = cloudStatus;
       setCurrentRoom(updatedRoom);
-      if (
-        updatedRoom.status === 'started' &&
-        !canAdminStartQuiz({ isGoogleAdminVerified, adminAuthenticated })
+      if (cloudStatus === 'waiting') {
+        cancelLobbyCountdown('⏸️ Admin mengembalikan room ke mode Lobi Menunggu.');
+      } else if (
+        shouldLobbyCountdownStart({
+          authoritativeStatus: cloudStatus,
+          isGoogleAdminVerified,
+          adminAuthenticated,
+        })
       ) {
         startLobbyCountdownToQuiz();
       }
@@ -1211,12 +1299,28 @@ export function App() {
           }
         }
         if (statusRes.ok) {
-          const sData = (await statusRes.json()) as { ok?: boolean; status?: 'waiting' | 'started' };
-          if (
-            sData.status === 'started' &&
-            !canAdminStartQuiz({ isGoogleAdminVerified, adminAuthenticated })
+          const sData = (await statusRes.json()) as {
+            ok?: boolean;
+            status?: 'waiting' | 'started';
+            updatedAt?: string | null;
+          };
+          const authoritativeStatus = resolveAuthoritativeRoomStatus({
+            serverStatus: sData.status ?? null,
+            serverUpdatedAt: sData.updatedAt ?? null,
+            cloudStatus: latestCloudRoomStatusRef.current,
+          });
+          setCurrentRoom((prev) =>
+            prev.status === authoritativeStatus ? prev : { ...prev, status: authoritativeStatus }
+          );
+          if (authoritativeStatus === 'waiting') {
+            cancelLobbyCountdown('⏸️ Admin mengembalikan room ke mode Lobi Menunggu.');
+          } else if (
+            shouldLobbyCountdownStart({
+              authoritativeStatus,
+              isGoogleAdminVerified,
+              adminAuthenticated,
+            })
           ) {
-            setCurrentRoom((prev) => ({ ...prev, status: 'started' }));
             startLobbyCountdownToQuiz();
           }
         }
@@ -1258,7 +1362,14 @@ export function App() {
       }).catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, currentRoom.code, activeParticipantUid, firebaseUser?.email]);
+  }, [
+    view,
+    currentRoom.code,
+    activeParticipantUid,
+    firebaseUser?.email,
+    isGoogleAdminVerified,
+    adminAuthenticated,
+  ]);
 
   // Sync local avatar wardrobe changes live to other players in the same lobby
   useEffect(() => {
@@ -1489,6 +1600,20 @@ export function App() {
     [webSettings.soundEffects]
   );
 
+  const cancelLobbyCountdown = useCallback(
+    (reasonMessage?: string) => {
+      if (countdownTimerRef.current !== null) {
+        window.clearTimeout(countdownTimerRef.current);
+        countdownTimerRef.current = null;
+        setCountdownValue(null);
+        if (reasonMessage) {
+          notify(reasonMessage, 'info');
+        }
+      }
+    },
+    [notify]
+  );
+
   const startLobbyCountdownToQuiz = useCallback(() => {
     if (countdownTimerRef.current !== null) return;
     let current = 10;
@@ -1563,8 +1688,13 @@ export function App() {
     notify('🎲 Gaya avatar kamu diacak!', 'info');
   };
 
-  const enterLobbyForRoom = (room: QuizRoom, displayName: string) => {
-    const cleanRoom = normalizeRoomForLobbyEntry(room);
+  const enterLobbyForRoom = (
+    room: QuizRoom,
+    displayName: string,
+    authoritativeStatus: 'waiting' | 'started' = 'waiting'
+  ) => {
+    cancelLobbyCountdown();
+    const cleanRoom = normalizeRoomForLobbyEntry(room, null, authoritativeStatus);
     setCurrentRoom(cleanRoom);
     setQIndex(0);
     setScore(0);
@@ -2074,7 +2204,10 @@ export function App() {
       return;
     }
     let found: QuizRoom | undefined = rooms[cleanCode];
-    const cloudRoom = await fetchRoomFromFirestore(cleanCode);
+    const [cloudRoom, authoritativeStatus] = await Promise.all([
+      fetchRoomFromFirestore(cleanCode).catch(() => null),
+      fetchAuthoritativeRoomStatus(cleanCode, rooms[cleanCode]?.status ?? null),
+    ]);
     if (cloudRoom && cloudRoom.questions.length > 0) {
       found = cloudRoom;
       setRooms((prev) => {
@@ -2105,13 +2238,22 @@ export function App() {
         'info'
       );
     }
-    enterLobbyForRoom(found, cleanName);
+    const finalStatus = cloudRoom
+      ? await fetchAuthoritativeRoomStatus(cleanCode, cloudRoom.status ?? null)
+      : authoritativeStatus;
+    enterLobbyForRoom(found, cleanName, finalStatus);
   };
 
-  const handlePreviewLobbyDemo = () => {
-    const name = playerName.trim() || firebaseUser?.displayName || 'Peserta';
+  const handlePreviewLobbyDemo = async () => {
+    const isAdminUser = canAdminStartQuiz({ isGoogleAdminVerified, adminAuthenticated });
+    const name = playerName.trim() || firebaseUser?.displayName || (isAdminUser ? 'Admin' : 'Peserta');
     if (!playerName.trim()) setPlayerName(name);
-    enterLobbyForRoom(activeSavedRoom, name);
+    const cloudRoom = await fetchRoomFromFirestore(activeSavedRoom.code).catch(() => null);
+    const resolvedStatus = await fetchAuthoritativeRoomStatus(
+      activeSavedRoom.code,
+      cloudRoom?.status ?? null
+    );
+    enterLobbyForRoom(cloudRoom && cloudRoom.questions.length > 0 ? cloudRoom : activeSavedRoom, name, resolvedStatus);
   };
 
   const handleSendLobbyChat = (text: string) => {
@@ -2148,17 +2290,16 @@ export function App() {
       setStudioRoomStatus('started');
     }
 
-    if (adminTokenRef.current) {
-      fetch(`/api/room-status/${encodeURIComponent(startedRoom.code)}`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Hafiz-Admin-Token': adminTokenRef.current,
-        },
-        body: JSON.stringify({ status: 'started' }),
-      }).catch(() => {});
-    }
+    const adminHeaders = await getAdminAuthHeadersWithFallback();
+    await fetch(`/api/room-status/${encodeURIComponent(startedRoom.code)}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...adminHeaders,
+      },
+      body: JSON.stringify({ status: 'started' }),
+    }).catch(() => {});
 
     if (isGoogleAdminVerified && firebaseUser) {
       try {
@@ -2187,6 +2328,9 @@ export function App() {
     if (targetCode === studioCode) {
       setStudioRoomStatus(nextStatus);
     }
+    if (nextStatus === 'waiting' && currentRoom.code === targetCode) {
+      cancelLobbyCountdown();
+    }
     const baseRoom =
       targetRoom || rooms[targetCode] || (currentRoom.code === targetCode ? currentRoom : undefined);
     if (baseRoom) {
@@ -2200,17 +2344,17 @@ export function App() {
         setCurrentRoom(updatedRoom);
       }
     }
-    if (adminTokenRef.current) {
-      await fetch(`/api/room-status/${encodeURIComponent(targetCode)}`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Hafiz-Admin-Token': adminTokenRef.current,
-        },
-        body: JSON.stringify({ status: nextStatus }),
-      }).catch(() => {});
-    }
+    const adminHeaders = await getAdminAuthHeadersWithFallback();
+    await fetch(`/api/room-status/${encodeURIComponent(targetCode)}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...adminHeaders,
+      },
+      body: JSON.stringify({ status: nextStatus }),
+    }).catch(() => {});
+
     if (isGoogleAdminVerified && firebaseUser) {
       try {
         await setRoomStatusInFirestore(targetCode, nextStatus);
@@ -2540,9 +2684,18 @@ export function App() {
       } catch {
         // continue with local verification
       }
-      setView('admin');
+      const stayInLobby = lobbyAdminVerifyRequestedRef.current;
+      lobbyAdminVerifyRequestedRef.current = false;
+      if (!stayInLobby) {
+        setView('admin');
+      }
       await syncAdminCloudData(true);
-      notify('🔓 Verifikasi SHA-256 berhasil! Selamat datang di Studio Admin.', 'success');
+      notify(
+        stayInLobby
+          ? '🔓 Akun Admin terverifikasi! Kini Anda dapat menekan Mulai Kuis di Lobi.'
+          : '🔓 Verifikasi SHA-256 berhasil! Selamat datang di Studio Admin.',
+        'success'
+      );
     } else {
       const nextAttempts = failedAdminAttempts + 1;
       setFailedAdminAttempts(nextAttempts);
@@ -2598,8 +2751,17 @@ export function App() {
       } catch {
         // continue even if token exchange skipped
       }
-      setView('admin');
-      notify(`🛡️ Login Google Admin berhasil (${user.email})! Akses penuh diaktifkan.`, 'success');
+      const stayInLobby = lobbyAdminVerifyRequestedRef.current;
+      lobbyAdminVerifyRequestedRef.current = false;
+      if (!stayInLobby) {
+        setView('admin');
+      }
+      notify(
+        stayInLobby
+          ? `🛡️ Google Admin terverifikasi (${user.email})! Anda siap memulai kuis dari Lobi.`
+          : `🛡️ Login Google Admin berhasil (${user.email})! Akses penuh diaktifkan.`,
+        'success'
+      );
       await syncAdminCloudData(true);
     } else {
       await signOutAdmin();
@@ -2869,12 +3031,22 @@ export function App() {
       setPlayerName(displayName);
     }
 
-    const cloudRoom = await fetchRoomFromFirestore(portalRoom.code).catch(() => null);
-    const lobbyRoom = normalizeRoomForLobbyEntry(rooms[portalRoom.code] || portalRoom, cloudRoom);
-    enterLobbyForRoom(lobbyRoom, displayName);
+    const [cloudRoom, resolvedStatus] = await Promise.all([
+      fetchRoomFromFirestore(portalRoom.code).catch(() => null),
+      fetchAuthoritativeRoomStatus(portalRoom.code, portalRoom.status ?? null),
+    ]);
+    const finalStatus = cloudRoom
+      ? await fetchAuthoritativeRoomStatus(portalRoom.code, cloudRoom.status ?? null)
+      : resolvedStatus;
+    const lobbyRoom = normalizeRoomForLobbyEntry(
+      rooms[portalRoom.code] || portalRoom,
+      cloudRoom,
+      finalStatus
+    );
+    enterLobbyForRoom(lobbyRoom, displayName, finalStatus);
     notify(
       isAdminUser
-        ? `🏟️ Masuk Lobi "${lobbyRoom.title}". Klik "Mulai Kuis" di Lobi untuk memulai seluruh peserta.`
+        ? `🏟️ Masuk Lobi "${lobbyRoom.title}". Klik "Mulai Kuis Sekarang" di Lobi untuk memulai seluruh peserta.`
         : `🏟️ Masuk Lobi "${lobbyRoom.title}". Menunggu Admin memulai kuis...`,
       'info'
     );
@@ -3447,12 +3619,13 @@ export function App() {
               setAvatar((prev) => ({ ...prev, characterId, skinColor }));
             }}
             onAdminStartQuiz={handleAdminStartQuiz}
+            onAdminPauseQuiz={() => void handleToggleStudioRoomStart('waiting', currentRoom)}
+            onOpenAdminGate={() => {
+              lobbyAdminVerifyRequestedRef.current = true;
+              setAdminGateOpen(true);
+            }}
             onLeaveLobby={() => {
-              if (countdownTimerRef.current) {
-                window.clearTimeout(countdownTimerRef.current);
-                countdownTimerRef.current = null;
-                setCountdownValue(null);
-              }
+              cancelLobbyCountdown();
               setView('landing');
             }}
           />
@@ -3474,6 +3647,7 @@ export function App() {
             powerup5050Used={powerup5050Used}
             hiddenChoiceIndices={hiddenChoicesByIndex[qIndex] ?? []}
             selectedChoice={answersByIndex[qIndex] ?? null}
+            language={webSettings.language}
             onSelectChoice={handleSelectChoice}
             onUse5050={handleUse5050}
             onJumpToQuestion={handleJumpToQuestion}
@@ -3563,7 +3737,7 @@ export function App() {
             onCopyShareLink={handleCopyShareLink}
             onPublishRoom={handlePublishRoom}
             onToggleRoomStart={handleToggleStudioRoomStart}
-            onEnterPreviewLobby={(targetRoom?: QuizRoom) => {
+            onEnterPreviewLobby={async (targetRoom?: QuizRoom) => {
               const roomToPreview = targetRoom ?? rooms[studioCode] ?? {
                 code: studioCode,
                 title: studioTitle || 'Kuis Hafiz Education',
@@ -3571,8 +3745,13 @@ export function App() {
                 createdAt: new Date().toISOString(),
                 status: studioRoomStatus,
               };
-              enterLobbyForRoom(roomToPreview, playerName.trim() || 'Admin');
+              const resolvedStatus = await fetchAuthoritativeRoomStatus(
+                roomToPreview.code,
+                roomToPreview.status ?? null
+              );
+              enterLobbyForRoom(roomToPreview, playerName.trim() || 'Admin', resolvedStatus);
             }}
+            onFetchLobbyOverview={fetchAdminLobbyOverview}
             onUpdateQuestions={(qs) => {
               setStudioQuestions(qs);
               setStudioPublished(false);
@@ -3727,11 +3906,11 @@ export function App() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-sky-400/15 bg-[#060f22]/92 backdrop-blur-xl py-8 mt-14">
+      <footer className="relative z-10 border-t border-emerald-400/15 bg-[#031b19]/92 backdrop-blur-xl py-8 mt-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 text-xs text-slate-300">
           <div className="space-y-1">
             <p className="text-slate-200">
-              © {new Date().getFullYear()} <span className="text-white font-semibold">{siteSettings.brandName}</span> · <span className="font-mono text-sky-300">hafizeducation.my.id</span>
+              © {new Date().getFullYear()} <span className="text-white font-semibold">{siteSettings.brandName}</span> · <span className="font-mono text-emerald-300">hafizeducation.my.id</span>
             </p>
             <p className="text-[11px] text-slate-400">
               Didirikan oleh M. Hafiz Azzikri · MAN Insan Cendekia Jambi
@@ -3745,7 +3924,7 @@ export function App() {
                 setView('portals');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-sky-200 transition"
+              className="hover:text-emerald-200 transition"
             >
               Portal ASAS XII
             </button>
@@ -3809,7 +3988,7 @@ export function App() {
               href="https://instagram.com/hafiz_education"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-sky-200 hover:text-amber-300 transition"
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald-200 hover:text-amber-300 transition"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -3830,10 +4009,10 @@ export function App() {
           onClick={() => setMusicSidebarOpen(true)}
           aria-label="Buka Sidebar Musik Spotify"
           title="Buka Sidebar Musik & Murottal Spotify"
-          className="hidden lg:flex fixed right-5 bottom-5 z-30 items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600/95 hover:bg-emerald-500 text-white border border-amber-300/45 shadow-xl shadow-emerald-950/40 text-xs font-bold transition-transform hover:-translate-y-1"
+          className="hidden lg:flex fixed right-5 bottom-5 z-30 items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600/95 hover:bg-emerald-500 text-white border border-amber-300/45 shadow-lg shadow-emerald-950/40 text-xs font-bold transition-transform hover:-translate-y-0.5"
         >
-          <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse" aria-hidden="true" />
-          <span className="tracking-wide">Spotify Music</span>
+          <Music2 className="w-3.5 h-3.5 text-amber-200" aria-hidden="true" />
+          <span>Spotify Music</span>
         </button>
       )}
 
@@ -3921,6 +4100,7 @@ export function App() {
           notify('📋 Password sistem disalin ke clipboard.', 'info');
         }}
         onClose={() => {
+          lobbyAdminVerifyRequestedRef.current = false;
           setAdminGoogleRecoveryMessage('');
           setAdminGateOpen(false);
         }}
@@ -3988,8 +4168,8 @@ export function App() {
               : t.type === 'error'
                 ? 'bg-rose-950/95 border-rose-400/50 text-rose-200'
                 : t.type === 'warning'
-                  ? 'bg-[#0b1b3a]/95 border-amber-400/50 text-amber-200'
-                  : 'bg-[#0b1b3a]/95 border-sky-400/40 text-sky-100';
+                  ? 'bg-[#032420]/95 border-amber-400/50 text-amber-200'
+                  : 'bg-[#032420]/95 border-emerald-400/40 text-emerald-100';
           return (
             <div
               key={t.id}

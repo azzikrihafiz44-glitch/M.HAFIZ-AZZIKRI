@@ -16,8 +16,10 @@ import {
   parseQuizJSON,
   parseQuizText,
   rankLeaderboard,
+  resolveAuthoritativeRoomStatus,
   sanitizeRoomCodeForFirestore,
   sha256Hex,
+  shouldLobbyCountdownStart,
   stripHtmlAndXmlToText,
   stripRtfToText,
 } from './quizLogic';
@@ -287,10 +289,79 @@ test('normalizeRoomForLobbyEntry and sanitizeRoomCodeForFirestore prepare Lobby 
   const waitingLobby = normalizeRoomForLobbyEntry(localRoom);
   assert.equal(waitingLobby.status, 'waiting');
 
+  // Client localStorage status: 'started' must NEVER auto-start when cloud/authoritative says waiting
+  const tamperedLocalLobby = normalizeRoomForLobbyEntry({ ...localRoom, status: 'started' });
+  assert.equal(tamperedLocalLobby.status, 'waiting');
+
   const cloudStarted = normalizeRoomForLobbyEntry(localRoom, { ...localRoom, status: 'started' });
   assert.equal(cloudStarted.status, 'started');
 
+  const serverPausedOverride = normalizeRoomForLobbyEntry(
+    { ...localRoom, status: 'started' },
+    { ...localRoom, status: 'started' },
+    'waiting'
+  );
+  assert.equal(serverPausedOverride.status, 'waiting');
+
   assert.match(sanitizeRoomCodeForFirestore('modul bio 1'), /^[A-Z0-9_-]{4,12}$/);
+});
+
+test('resolveAuthoritativeRoomStatus and shouldLobbyCountdownStart prevent non-admin quiz start', () => {
+  // Tampered localStorage alone cannot start quiz
+  assert.equal(
+    resolveAuthoritativeRoomStatus({
+      localStatus: 'started',
+      serverStatus: null,
+      cloudStatus: null,
+    }),
+    'waiting'
+  );
+  // Explicit server waiting wins over stale cloud/local started
+  assert.equal(
+    resolveAuthoritativeRoomStatus({
+      localStatus: 'started',
+      cloudStatus: 'started',
+      serverStatus: 'waiting',
+      serverUpdatedAt: '2026-12-01T00:00:00.000Z',
+    }),
+    'waiting'
+  );
+  // Explicit server started starts quiz for waiting participants
+  assert.equal(
+    resolveAuthoritativeRoomStatus({
+      localStatus: 'waiting',
+      cloudStatus: 'waiting',
+      serverStatus: 'started',
+      serverUpdatedAt: '2026-12-01T00:00:00.000Z',
+    }),
+    'started'
+  );
+  // Participant waits during waiting status and only counts down on started status
+  assert.equal(
+    shouldLobbyCountdownStart({
+      authoritativeStatus: 'waiting',
+      isGoogleAdminVerified: false,
+      adminAuthenticated: false,
+    }),
+    false
+  );
+  assert.equal(
+    shouldLobbyCountdownStart({
+      authoritativeStatus: 'started',
+      isGoogleAdminVerified: false,
+      adminAuthenticated: false,
+    }),
+    true
+  );
+  // Admin controls quiz start manually via Admin Start button
+  assert.equal(
+    shouldLobbyCountdownStart({
+      authoritativeStatus: 'started',
+      isGoogleAdminVerified: true,
+      adminAuthenticated: false,
+    }),
+    false
+  );
 });
 
 test('parseQuizText preserves abbreviations inside stems and multi-step Pembahasan lists without splitting fake questions', () => {

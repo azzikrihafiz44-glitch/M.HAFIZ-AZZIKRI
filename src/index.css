@@ -5,17 +5,17 @@
 }
 
 .font-display {
-  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: -0.03em;
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.028em;
 }
 
 .font-hud {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Champagne Amber Gold Heading Treatment */
+/* Champagne Brass Heading Treatment */
 .text-gold-gradient {
-  background: linear-gradient(135deg, #fffbeb 0%, #fde047 48%, #f59e0b 100%);
+  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 44%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -285,40 +285,97 @@ body {
 .glass-card {
   position: relative;
   background: linear-gradient(
-    180deg,
-    rgba(6, 42, 38, 0.86) 0%,
-    rgba(3, 26, 24, 0.93) 100%
+    172deg,
+    rgba(6, 40, 36, 0.88) 0%,
+    rgba(2, 22, 20, 0.94) 100%
   );
   border: 1px solid rgba(52, 211, 153, 0.2);
   box-shadow:
-    0 18px 44px rgba(1, 18, 16, 0.6),
+    0 18px 44px rgba(1, 16, 14, 0.56),
     inset 0 1px 0 rgba(167, 243, 208, 0.12);
-  backdrop-filter: blur(20px) saturate(125%);
+  backdrop-filter: blur(20px) saturate(120%);
 }
 
 .hero-glow-card {
   position: relative;
   background: linear-gradient(
-    180deg,
-    rgba(7, 48, 42, 0.91) 0%,
-    rgba(3, 28, 26, 0.95) 100%
+    170deg,
+    rgba(7, 45, 40, 0.92) 0%,
+    rgba(3, 24, 22, 0.96) 100%
   );
-  border: 1px solid rgba(251, 191, 36, 0.24);
+  border: 1px solid rgba(245, 185, 66, 0.24);
   box-shadow:
-    0 26px 64px rgba(1, 18, 16, 0.74),
-    inset 0 1px 0 rgba(253, 230, 138, 0.16);
-  backdrop-filter: blur(24px) saturate(130%);
+    0 24px 58px rgba(1, 16, 14, 0.72),
+    inset 0 1px 0 rgba(253, 230, 138, 0.18);
+  backdrop-filter: blur(24px) saturate(125%);
 }
 
+/* Signature Brass Architectural Top Crest & Geometric Section Divider */
 .holo-top-beam::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 14%;
-  right: 14%;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.62), rgba(251, 191, 36, 0.78), rgba(52, 211, 153, 0.62), transparent);
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.45), rgba(245, 185, 66, 0.82), rgba(52, 211, 153, 0.45), transparent);
   pointer-events: none;
+}
+
+.islamic-section-divider {
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.islamic-section-divider::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(16, 185, 129, 0.25) 25%, rgba(251, 191, 36, 0.4) 50%, rgba(16, 185, 129, 0.25) 75%, transparent 100%);
+}
+
+.islamic-section-divider::after {
+  content: '';
+  position: relative;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: #042825;
+  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  box-shadow: 0 0 0 4px #021413;
+}
+
+html[data-theme='light'] .islamic-section-divider::after {
+  background: #ecfdf5;
+  border-color: #d97706;
+  box-shadow: 0 0 0 4px #f2fcf8;
+}
+
+.atelier-banner-caption {
+  color: #ffffff !important;
+}
+
+.atelier-banner-kicker {
+  color: #fcd34d !important;
+}
+
+.atelier-banner-shell {
+  background-color: #031a17 !important;
+}
+
+.atelier-banner-scrim {
+  background-image: linear-gradient(
+    to top,
+    rgba(2, 20, 19, 0.94) 0%,
+    rgba(2, 20, 19, 0.45) 52%,
+    transparent 100%
+  ) !important;
 }
 
 @keyframes holoScan {
@@ -595,42 +652,49 @@ html[data-theme='light'] [class*='text-slate-500'] {
   color: #334155 !important;
 }
 
+html[data-theme='light'] [class*='text-sky-50'],
 html[data-theme='light'] [class*='text-sky-100'],
 html[data-theme='light'] [class*='text-sky-200'],
 html[data-theme='light'] [class*='text-sky-300'],
 html[data-theme='light'] [class*='text-sky-400'],
+html[data-theme='light'] [class*='text-cyan-50'],
 html[data-theme='light'] [class*='text-cyan-100'],
 html[data-theme='light'] [class*='text-cyan-200'],
 html[data-theme='light'] [class*='text-cyan-300'] {
-  color: #0284c7 !important;
+  color: #0369a1 !important;
 }
 
+html[data-theme='light'] [class*='text-teal-50'],
 html[data-theme='light'] [class*='text-teal-100'],
 html[data-theme='light'] [class*='text-teal-200'],
 html[data-theme='light'] [class*='text-teal-300'] {
-  color: #0d9488 !important;
+  color: #0f766e !important;
 }
 
+html[data-theme='light'] [class*='text-indigo-50'],
 html[data-theme='light'] [class*='text-indigo-100'],
 html[data-theme='light'] [class*='text-indigo-200'],
 html[data-theme='light'] [class*='text-indigo-300'],
+html[data-theme='light'] [class*='text-purple-50'],
 html[data-theme='light'] [class*='text-purple-100'],
 html[data-theme='light'] [class*='text-purple-200'],
 html[data-theme='light'] [class*='text-purple-300'] {
-  color: #4f46e5 !important;
+  color: #4338ca !important;
 }
 
+html[data-theme='light'] [class*='text-amber-50'],
 html[data-theme='light'] [class*='text-amber-100'],
 html[data-theme='light'] [class*='text-amber-200'],
 html[data-theme='light'] [class*='text-amber-300'] {
-  color: #b45309 !important;
+  color: #92400e !important;
 }
 
+html[data-theme='light'] [class*='text-rose-50'],
 html[data-theme='light'] [class*='text-rose-100'],
 html[data-theme='light'] [class*='text-rose-200'],
 html[data-theme='light'] [class*='text-rose-300'],
 html[data-theme='light'] [class*='text-rose-400'] {
-  color: #e11d48 !important;
+  color: #be123c !important;
 }
 
 html[data-theme='light'] [class*='text-pink-200'],
@@ -638,10 +702,11 @@ html[data-theme='light'] [class*='text-pink-300'] {
   color: #db2777 !important;
 }
 
+html[data-theme='light'] [class*='text-emerald-50'],
 html[data-theme='light'] [class*='text-emerald-100'],
 html[data-theme='light'] [class*='text-emerald-200'],
 html[data-theme='light'] [class*='text-emerald-300'] {
-  color: #059669 !important;
+  color: #065f46 !important;
 }
 
 html[data-theme='light'] .bg-sky-500,
@@ -821,8 +886,13 @@ html[data-theme='light'] .border-white\/\[0\.08\],
 html[data-theme='light'] .border-white\/\[0\.1\],
 html[data-theme='light'] .border-sky-400\/15,
 html[data-theme='light'] .border-sky-400\/20,
-html[data-theme='light'] .border-sky-400\/25 {
-  border-color: rgba(14, 165, 233, 0.24) !important;
+html[data-theme='light'] .border-sky-400\/25,
+html[data-theme='light'] .border-emerald-400\/15,
+html[data-theme='light'] .border-emerald-400\/20,
+html[data-theme='light'] .border-emerald-400\/25,
+html[data-theme='light'] .border-emerald-400\/30,
+html[data-theme='light'] .border-emerald-400\/35 {
+  border-color: rgba(5, 150, 105, 0.26) !important;
 }
 
 html[data-theme='light'] .btn-gold {

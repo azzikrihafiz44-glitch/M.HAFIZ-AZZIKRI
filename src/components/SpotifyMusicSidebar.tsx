@@ -86,7 +86,7 @@ const CURATED_PRESETS: EmbedPreset[] = [
   {
     id: 'top-indonesia',
     title: 'Top 50 · Hits Indonesia',
-    shortLabel: '🇮🇩 Top Indonesia',
+    shortLabel: 'Top Indonesia',
     subtitle: 'Lagu-lagu Indonesia paling populer & viral hari ini',
     badge: 'ID Top',
     type: 'playlist',
@@ -95,7 +95,7 @@ const CURATED_PRESETS: EmbedPreset[] = [
   {
     id: 'top-english-hits',
     title: "Today's Top Hits · Inggris & Barat",
-    shortLabel: '🇬🇧 Top Inggris',
+    shortLabel: 'Top Inggris',
     subtitle: 'Lagu pop berbahasa Inggris teratas dunia minggu ini',
     badge: 'EN Top',
     type: 'playlist',
@@ -104,7 +104,7 @@ const CURATED_PRESETS: EmbedPreset[] = [
   {
     id: 'top-global-50',
     title: 'Top 50 · Global Charts',
-    shortLabel: '🌍 Top Global',
+    shortLabel: 'Top Global',
     subtitle: 'Tangga lagu internasional paling banyak diputar di Spotify',
     badge: 'Global',
     type: 'playlist',
@@ -113,7 +113,7 @@ const CURATED_PRESETS: EmbedPreset[] = [
   {
     id: 'tulus-id',
     title: 'Tulus · Pilihan Indonesia',
-    shortLabel: '✨ Tulus',
+    shortLabel: 'Tulus',
     subtitle: 'Deretan lagu terbaik Tulus untuk menemani belajar santai',
     badge: 'ID Pop',
     type: 'artist',
@@ -122,7 +122,7 @@ const CURATED_PRESETS: EmbedPreset[] = [
   {
     id: 'coldplay-en',
     title: 'Coldplay · Top English',
-    shortLabel: '🎸 Coldplay',
+    shortLabel: 'Coldplay',
     subtitle: 'Karya populer Coldplay yang ikonik & penuh energi',
     badge: 'EN Rock',
     type: 'artist',
@@ -131,7 +131,7 @@ const CURATED_PRESETS: EmbedPreset[] = [
   {
     id: 'ed-sheeran-en',
     title: 'Ed Sheeran · Acoustic Hits',
-    shortLabel: '🎵 Ed Sheeran',
+    shortLabel: 'Ed Sheeran',
     subtitle: 'Lagu akustik berbahasa Inggris paling populer sepanjang masa',
     badge: 'EN Pop',
     type: 'artist',
@@ -140,7 +140,7 @@ const CURATED_PRESETS: EmbedPreset[] = [
   {
     id: 'islamic-nasheed',
     title: 'Sami Yusuf · Relaksasi Islami',
-    shortLabel: '🕌 Islami',
+    shortLabel: 'Relaksasi Islami',
     subtitle: 'Alunan Islami menenangkan hati sebelum & saat belajar',
     badge: 'Islami',
     type: 'artist',
@@ -431,19 +431,36 @@ export const SpotifyMusicSidebar: React.FC<SpotifyMusicSidebarProps> = ({
       setIsAudioPlaying(false);
     };
 
+    const onAudioError = () => {
+      setIsAudioPlaying(false);
+      setAudioCurrentTime(0);
+      if (queueTracks.length > 1) {
+        const nextIdx = queueTracks.findIndex(
+          (item, i) => i > activeTrackIdx && Boolean(item.previewUrl)
+        );
+        if (nextIdx >= 0) {
+          playTrackInBuiltInPlayer(queueTracks[nextIdx], queueTracks, nextIdx);
+          return;
+        }
+      }
+      onNotify('Pratinjau audio tidak dapat diputar. Pilih lagu lain atau buka di Spotify.', 'warning');
+    };
+
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('loadedmetadata', onMeta);
     audio.addEventListener('play', onPlay);
     audio.addEventListener('pause', onPause);
     audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onAudioError);
     return () => {
       audio.removeEventListener('timeupdate', onTime);
       audio.removeEventListener('loadedmetadata', onMeta);
       audio.removeEventListener('play', onPlay);
       audio.removeEventListener('pause', onPause);
       audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('error', onAudioError);
     };
-  }, [activeTrackIdx, loopTrack, playTrackInBuiltInPlayer, queueTracks]);
+  }, [activeTrackIdx, loopTrack, onNotify, playTrackInBuiltInPlayer, queueTracks]);
 
   const fetchSpotifyAccountData = useCallback(
     async (tokenOverride?: string) => {
@@ -1209,19 +1226,11 @@ export const SpotifyMusicSidebar: React.FC<SpotifyMusicSidebarProps> = ({
                           <p className={`text-xs font-bold truncate ${headingTextClass}`}>
                             {track.name}
                           </p>
-                          <p className={`text-[10px] truncate ${subTextClass}`}>{track.artist}</p>
+                          <p className={`text-[10px] truncate ${subTextClass}`}>
+                            {track.artist}
+                            {track.previewUrl ? ` · ${t.spotifyReadyPlay}` : ''}
+                          </p>
                         </div>
-                        {track.previewUrl && (
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 ${
-                              isLight
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-emerald-500/15 text-emerald-300'
-                            }`}
-                          >
-                            {t.spotifyReadyPlay}
-                          </span>
-                        )}
                       </button>
                     );
                   })}
@@ -1391,23 +1400,14 @@ export const SpotifyMusicSidebar: React.FC<SpotifyMusicSidebarProps> = ({
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`text-xs font-bold truncate ${headingTextClass}`}
-                        >
-                          {preset.title}
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${
-                            isLight
-                              ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                              : 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
-                          }`}
-                        >
+                      <p className={`text-xs font-bold truncate ${headingTextClass}`}>
+                        {preset.title}
+                      </p>
+                      <p className={`text-[11px] line-clamp-1 mt-0.5 ${subTextClass}`}>
+                        <span className={isLight ? 'font-semibold text-amber-700' : 'font-semibold text-amber-300'}>
                           {preset.badge}
                         </span>
-                      </div>
-                      <p className={`text-[11px] line-clamp-1 mt-0.5 ${subTextClass}`}>
+                        {' · '}
                         {preset.subtitle}
                       </p>
                     </div>

@@ -56,13 +56,23 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   }
 
   const renderStoreActionButtons = (compact = false) => (
-    <div className={`grid grid-cols-1 sm:grid-cols-3 ${compact ? 'gap-2' : 'gap-2.5'}`}>
+    <div
+      className={`grid grid-cols-1 sm:grid-cols-3 ${
+        compact
+          ? 'gap-2'
+          : 'divide-y sm:divide-y-0 sm:divide-x divide-emerald-400/15 border-t border-emerald-400/15 pt-2.5'
+      }`}
+    >
       <a
         id={compact ? 'btn-store-playstore-settings' : 'btn-store-playstore'}
         href={resolvedStores.playStoreUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-3 py-2.5 rounded-xl bg-[#09162e]/85 hover:bg-[#0f2347]/95 border border-sky-400/15 hover:border-emerald-400/45 text-left flex items-center justify-between gap-2 transition group"
+        className={`px-3 py-2 text-left flex items-center justify-between gap-2 transition group ${
+          compact
+            ? 'rounded-xl bg-[#09162e]/85 hover:bg-[#0f2347]/95 border border-sky-400/15 hover:border-emerald-400/45'
+            : 'hover:bg-emerald-500/10 rounded-xl sm:rounded-none sm:first:rounded-l-xl sm:last:rounded-r-xl'
+        }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <svg
@@ -74,7 +84,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             <path d="M3.61 1.814L13.793 12 3.61 22.186a1.5 1.5 0 0 1-.61-1.209V3.023c0-.508.248-.959.61-1.209zm11.244 11.246l2.893 2.893-11.02 6.277 8.127-9.17zm3.896-1.918l2.743 1.563c.676.385.676 1.205 0 1.59l-2.743 1.563-3.118-3.118 3.118-3.598zM6.727 1.77l11.02 6.277-2.893 2.893-8.127-9.17z" />
           </svg>
           <span className="min-w-0">
-            <span className="block text-[9px] font-semibold text-slate-400 uppercase tracking-wider leading-tight truncate">
+            <span className="block text-[10px] font-medium text-slate-400 leading-tight truncate">
               {isEn ? 'Get on' : 'Android'}
             </span>
             <span className="block text-xs font-bold text-white truncate">Google Play</span>
@@ -88,7 +98,11 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         href={resolvedStores.appStoreUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-3 py-2.5 rounded-xl bg-[#09162e]/85 hover:bg-[#0f2347]/95 border border-sky-400/15 hover:border-sky-400/50 text-left flex items-center justify-between gap-2 transition group"
+        className={`px-3 py-2 text-left flex items-center justify-between gap-2 transition group ${
+          compact
+            ? 'rounded-xl bg-[#09162e]/85 hover:bg-[#0f2347]/95 border border-sky-400/15 hover:border-sky-400/50'
+            : 'hover:bg-emerald-500/10 rounded-xl sm:rounded-none sm:first:rounded-l-xl sm:last:rounded-r-xl'
+        }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <svg
@@ -100,7 +114,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.53 2.83-1.34z" />
           </svg>
           <span className="min-w-0">
-            <span className="block text-[9px] font-semibold text-slate-400 uppercase tracking-wider leading-tight truncate">
+            <span className="block text-[10px] font-medium text-slate-400 leading-tight truncate">
               {isEn ? 'iOS & Mac' : 'iPhone / iPad'}
             </span>
             <span className="block text-xs font-bold text-white truncate">App Store</span>
@@ -114,7 +128,11 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         href={resolvedStores.microsoftStoreUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-3 py-2.5 rounded-xl bg-[#09162e]/85 hover:bg-[#0f2347]/95 border border-sky-400/15 hover:border-cyan-400/45 text-left flex items-center justify-between gap-2 transition group"
+        className={`px-3 py-2 text-left flex items-center justify-between gap-2 transition group ${
+          compact
+            ? 'rounded-xl bg-[#09162e]/85 hover:bg-[#0f2347]/95 border border-sky-400/15 hover:border-cyan-400/45'
+            : 'hover:bg-emerald-500/10 rounded-xl sm:rounded-none sm:first:rounded-l-xl sm:last:rounded-r-xl'
+        }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <svg
@@ -126,7 +144,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z" />
           </svg>
           <span className="min-w-0">
-            <span className="block text-[9px] font-semibold text-slate-400 uppercase tracking-wider leading-tight truncate">
+            <span className="block text-[10px] font-medium text-slate-400 leading-tight truncate">
               Windows PC
             </span>
             <span className="block text-xs font-bold text-white truncate">Microsoft Store</span>

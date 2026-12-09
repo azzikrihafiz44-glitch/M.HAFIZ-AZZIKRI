@@ -1381,17 +1381,52 @@ export function canAdminStartQuiz(flags: {
   return Boolean(flags.isGoogleAdminVerified || flags.adminAuthenticated);
 }
 
+export function resolveAuthoritativeRoomStatus(params: {
+  serverStatus?: 'waiting' | 'started' | null;
+  serverUpdatedAt?: string | null;
+  cloudStatus?: 'waiting' | 'started' | null;
+  localStatus?: 'waiting' | 'started' | null;
+}): 'waiting' | 'started' {
+  const { serverStatus, serverUpdatedAt, cloudStatus } = params;
+  // When the backend server has recorded an explicit Admin status transition,
+  // treat serverStatus as authoritative. Otherwise accept cloudStatus === 'started'.
+  // Client localStorage (localStatus) is never trusted on its own to start a quiz.
+  if (serverUpdatedAt) {
+    return serverStatus === 'started' ? 'started' : 'waiting';
+  }
+  if (serverStatus === 'started' || cloudStatus === 'started') {
+    return 'started';
+  }
+  return 'waiting';
+}
+
+export function shouldLobbyCountdownStart(params: {
+  authoritativeStatus: 'waiting' | 'started';
+  isGoogleAdminVerified: boolean;
+  adminAuthenticated: boolean;
+}): boolean {
+  // Participants in the lobby start their countdown ONLY when Admin has explicitly started the room.
+  // Admin themselves triggers start manually via the dedicated Admin Start button.
+  if (canAdminStartQuiz(params)) {
+    return false;
+  }
+  return params.authoritativeStatus === 'started';
+}
+
 export function normalizeRoomForLobbyEntry(
   localRoom: QuizRoom,
-  cloudRoom?: QuizRoom | null
+  cloudRoom?: QuizRoom | null,
+  authoritativeStatus?: 'waiting' | 'started'
 ): QuizRoom {
   const source =
     cloudRoom && Array.isArray(cloudRoom.questions) && cloudRoom.questions.length > 0
       ? cloudRoom
       : localRoom;
+  const resolvedStatus: 'waiting' | 'started' =
+    authoritativeStatus ?? (cloudRoom?.status === 'started' ? 'started' : 'waiting');
   return {
     ...source,
-    status: source.status === 'started' ? 'started' : 'waiting',
+    status: resolvedStatus,
   };
 }
 
